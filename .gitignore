@@ -1,0 +1,12 @@
+# Idea-specific ignores belong in that idea's own .gitignore
+.DS_Store
+.env
+.env.*
+!.env.example
+*.swp
+node_modules/
+__pycache__/
+.venv/
+.terraform/
+*.tfstate
+*.tfstate.*

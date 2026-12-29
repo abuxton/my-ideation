@@ -1,0 +1,22 @@
+name: Idea
+description: Capture an idea before it gets away
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's the idea?
+      description: One sentence is enough.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it worth doing?
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes and links
