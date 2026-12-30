@@ -50,7 +50,7 @@ macOS has its own driver for this chip."
 - the network is called nmap-2.4g
 - the password is 12345678, and it's on the screen
 - the QR code is there for setup too, so don't scan it
-- a countdown runs beneath it
+- a countdown runs beneath it. At zero the board restarts and waits again
 It wants you to join, then type in your real Wi-Fi details. Don't do either. This isn't your network, and the board isn't on yours. Its name is in the maker's public guide and the password is easy to guess, so anyone nearby could join. Unplug the board when you're not using it. Holding BOOT as you plug in, as we do below, stops the hotspot from starting."
 
   cmd "Check you have Python 3.10 or newer" \

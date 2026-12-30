@@ -35,17 +35,18 @@ Run these from the `my-mystery-miner` folder.
 
 You don't need to buy any bitcoin, and this isn't advice to.
 
-## Why not a clean copy of NMMiner?
+## NerdMiner or NMMiner?
 
-| | NerdMiner | NMMiner |
+You can try both, one at a time. [Lesson 6](../06-nmminer/README.md) covers NMMiner.
+
+| | NerdMiner (this lesson) | NMMiner (lesson 6) |
 |---|---|---|
 | Source code | Public | None that we found |
 | Cost | Free | [A paid licence, tied to the board](https://wiki.nmminer.com/docs/getting-started/activate-licence) |
-| Checking the download | A published fingerprint | None that we found |
-| Installing | A file and esptool | The maker's [web page](https://flash.nmminer.com/), in Chrome or Edge |
-| Known problems | Not tried on this board yet | [A report of v2.0.04 restarting endlessly](https://github.com/NMminer1024/NMMiner/issues/194) on a two-USB board like this |
+| Checking the download | A published fingerprint | A published fingerprint |
+| Before you set it up | Won't mine without an address | [Filled in with somebody else's address](https://wiki.nmminer.com/docs/getting-started/first-configuration/) |
 
-If you do want NMMiner, know that its [local web interface has no password](https://github.com/NMminer1024/NMMiner/blob/main/docs/api-reference.md), so anyone on the same network can see and change its settings. Use a guest network. The board may already have a licence from the seller, saved in your backup.
+**If your board has a working NMMiner licence,** make sure your backup was made while it was working. This lesson erases the board, licence included, and the backup is how you get it back.
 
 ## If something goes wrong
 

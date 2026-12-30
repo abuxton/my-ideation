@@ -39,8 +39,10 @@ dn_steps() {
 "This wipes the seller's software and settings, and puts NerdMiner on instead. It isn't your backup, and it isn't the NMMiner software the board came with. We use NerdMiner because:
 - its source code is public, so anyone can read what it does
 - its makers publish a fingerprint for each download
-- it's free. NMMiner needs a paid licence to mine
-Lesson 2 can put the original back, as long as you have the backup."
+- it's free, with no licence
+Prefer to stay with NMMiner? That's lesson 6. The board holds one at a time.
+
+Erasing removes NMMiner's licence from the board too. Lesson 2 brings it back, but only if your backup was made while the licence was working."
 
   explain "What it will connect to" \
 "A miner has to go online to play. Once it's set up, expect it to talk to:
@@ -160,7 +162,7 @@ You can type your address into the pool's website to see your miner there. So ca
   explain "Recap" \
 "The board now runs software you chose, checked and set up. To finish:
 - unplug it to stop it
-- keep your backup. Lesson 2 puts the seller's software back
+- keep your backup. Lesson 2 puts NMMiner back, licence included
 - before giving the board away, erase it, because it stores your guest Wi-Fi password. This lesson's README shows how
 Keep the recovery phrase on paper only."
 }

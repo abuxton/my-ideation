@@ -18,6 +18,7 @@ Do-nothing lessons for a Mac: they explain each step, show the exact command, an
 | [Bitcoin, explained simply](lessons/03-bitcoin-explained/README.md) | What bitcoin is, as if you were five, and what chance this miner has. Needs no board |
 | [Investigate the backup in a safe lab](lessons/04-safe-lab/README.md) | Take the backup apart in a locked-down container: programs, settings, files and servers. Needs no board |
 | [Start clean with software you can check](lessons/05-clean-start/README.md) | **Erase the board**, install open-source NerdMiner and set it up safely, wallet address included |
+| [Set up NMMiner with your eyes open](lessons/06-nmminer/README.md) | Compare the seller's copy with the maker's, install the maker's if you want, and set it up without losing the licence |
 
 ## What it is
 
@@ -31,13 +32,33 @@ Read from photos of the board, and of its screen when it runs from a battery pac
 | Screen | `TPM408-2.8` | 2.8 inch touchscreen |
 | Also | | USB-C, micro-USB, an empty microSD slot, RST and BOOT buttons |
 
-**Software:** the screen says NMMiner v2.0.04, a "lottery" miner. The [maker's page](https://github.com/NMminer1024/NMMiner) lists this board. We haven't checked that the software really is what the maker publishes, or whether its source code is public.
+**Software:** the screen says NMMiner v2.0.04, a "lottery" miner. The [maker's page](https://github.com/NMminer1024/NMMiner) lists this board. We haven't yet checked that it's what the maker publishes, which lesson 6 does, and we found no public source code. This board has a working licence.
 
-**Setup hotspot:** when it starts, it makes its own Wi-Fi network, `nmap-2.4g`, with the password `12345678` on the screen. It waits there for someone to join and type in real Wi-Fi details. Don't join it. The maker's page gives the same network name but says there's no password, so this version differs from that guide.
+**Setup hotspot:** when it starts, it makes its own Wi-Fi network, `nmap-2.4g`, with the password `12345678` on the screen. It waits there for someone to join and type in real Wi-Fi details, and restarts every few minutes until they do. Don't join it until you're ready for lesson 6. The maker's page gives the same network name but says there's no password, so this version differs from that guide.
+
+## Switch between the two miners
+
+The board holds one program at a time. **Make the backup first, while the licence is working.** It's the way back from everything here.
+
+| You want | Do | What happens to the rest |
+|---|---|---|
+| NMMiner as it arrived | [Lesson 2](lessons/02-put-it-back/README.md) | Brings back the licence and the old settings |
+| NerdMiner | [Lesson 5](lessons/05-clean-start/README.md) | Erases NMMiner and its licence from the board |
+| The maker's own NMMiner | [Lesson 6](lessons/06-nmminer/README.md) | Keeps the settings. After NerdMiner, do lesson 2 first |
+
+**Compare them:** run each for a day on the guest network and fill this in.
+
+| | NerdMiner | NMMiner |
+|---|---|---|
+| Guesses a second, on its screen | | |
+| Guesses a second, on the pool's website | | |
+| Best difficulty in 24 hours | | |
+| Servers it connected to, from the router | | |
+| Anything you didn't expect | | |
 
 ## Rules until we know more
 
-- Don't give the seller's software Wi-Fi details, and don't join its `nmap-2.4g` hotspot or scan its QR code.
+- Don't give the seller's software Wi-Fi details until lesson 6 says so, and don't join its `nmap-2.4g` hotspot or scan its QR code.
 - Never type a wallet recovery phrase or private key into it, or anywhere it sends you. A miner only ever needs a public address.
 - Don't install the seller's drivers or apps.
 - Don't commit a backup. It can hold passwords, and this repo is public. `.gitignore` covers `backup/`, `firmware/` and `*.bin`.
@@ -46,7 +67,8 @@ Read from photos of the board, and of its screen when it runs from a battery pac
 
 - [ ] Do the lesson on the real board, and correct anything that doesn't match
 - [ ] Investigate the backup with lesson 4: which servers it knows, and whose wallet is in it
-- [ ] Compare the backup with the v2.0.04 the maker publishes
+- [ ] Compare the backup with the v2.0.04 the maker publishes, in lesson 6
+- [ ] Set up both miners and fill in the comparison
 - [ ] Decide what to turn the board into
 
 ## Notes
