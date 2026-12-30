@@ -13,6 +13,7 @@ they earn a repo of their own or get parked.
 |---|---|---|
 | [my-social-meter](ideas/my-social-meter/) | growing | A comedy badge whose 5 LEDs drain as people talk and you move around |
 | [my-zoltar](ideas/my-zoltar/) | growing | A fortune-teller that talks with Claude, listens and remembers its guests |
+| [my-staff-badge](ideas/my-staff-badge/) | seed | A wearable screen that shows your staff badge, with a Flipper Zero for the RFID half |
 
 Status is one of:
 
