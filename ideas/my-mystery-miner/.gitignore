@@ -1,0 +1,5 @@
+# A backup can hold Wi-Fi passwords and wallet addresses. This repo is public.
+backup/
+*.bin
+.venv/
+__pycache__/

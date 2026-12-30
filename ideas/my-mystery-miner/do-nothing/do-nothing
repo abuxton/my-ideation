@@ -1,0 +1,342 @@
+#!/usr/bin/env bash
+# do-nothing – make, check and share do-nothing lessons.
+# Compatible with macOS's built-in bash 3.2.
+set -eu
+
+TOOL="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(dirname "$TOOL")"
+
+usage() {
+  cat <<EOF
+Usage: ./do-nothing/do-nothing <command>
+
+  new KIND FOLDER "Title"               Start a lesson from a starter kit.
+  new --from FILE FOLDER "Title"        Start a lesson from a list of commands.
+  new --page ...                        Either of those, with a web page too.
+  page FOLDER                           Give a lesson you already have a web page.
+  pages [--check]                       Build every lesson page, and the index.html
+                                        that links them. --check only looks.
+  kits                                  List the kinds of starter kit.
+  list                                  List this project's lessons.
+  check [--strict]                      Check every lesson. Runs none of their
+                                        commands. --strict also fails on TODOs.
+  readme "Project title" [--force]      Write a starter README.md for the project.
+  install DIR [--update]                Copy this tool into another project.
+  help                                  Show this help.
+
+Examples
+  ./do-nothing/do-nothing new electronics lessons/01-blink "Blink an LED"
+  ./do-nothing/do-nothing new --from steps.txt lessons/02-deploy "Deploy the site"
+
+A command list is a text file with one command per line. A line starting with #
+names the step after it. Output from 'history' works too.
+
+Your own starter kits go in kits/KIND/ at the top of the project.
+EOF
+}
+
+die() { echo "do-nothing: $1" >&2; exit 1; }
+
+# Titles end up inside a double-quoted bash string and a Markdown heading.
+check_title() {
+  [ -n "$1" ] || die "the title is empty"
+  case "$1" in
+    *[\"\`\$\\]*|*$'\n'*) die "a title can't contain \" \` \$ \\ or a new line" ;;
+  esac
+}
+
+fill() { # file title folder steps – print a kit file with its placeholders filled in
+  DN_TITLE="$2" DN_FOLDER="$3" DN_STEPS="${4:-}" awk '
+    function put(line, mark, text,   at, out) {
+      out = ""
+      while ((at = index(line, mark)) > 0) {
+        out = out substr(line, 1, at - 1) text
+        line = substr(line, at + length(mark))
+      }
+      return out line
+    }
+    $0 == "  # {{STEPS}}" { print ENVIRON["DN_STEPS"]; next }
+    { print put(put($0, "{{TITLE}}", ENVIRON["DN_TITLE"]), "{{FOLDER}}", ENVIRON["DN_FOLDER"]) }
+  ' "$1"
+}
+
+kit_dir() { # kind – the project's own kits win over the built-in ones
+  local dir
+  for dir in "$ROOT/kits/$1" "$TOOL/kits/$1"; do
+    [ -f "$dir/teach.sh" ] && { echo "$dir"; return 0; }
+  done
+  return 1
+}
+
+cmd_kits() {
+  local dir
+  for dir in "$ROOT"/kits/*/ "$TOOL"/kits/*/; do
+    if [ -f "${dir}teach.sh" ]; then basename "$dir"; fi
+  done | grep -vx commands | sort -u
+}
+
+sq() { # value – wrap in single quotes for bash
+  printf "'"; printf '%s' "$1" | sed "s/'/'\\\\''/g"; printf "'"
+}
+
+steps_from() { # file – turn a command list into cmd steps
+  local line title=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    # Trim, and drop the numbers that `history` puts in front.
+    line="$(printf '%s' "$line" | tr -d '\r' \
+      | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^[0-9]+\*?[[:space:]]+//')"
+    case "$line" in
+      '') ;;
+      '#'*) title="$(printf '%s' "$line" | sed -E 's/^#+[[:space:]]*//')" ;;
+      *)
+        printf '  cmd %s \\\n%s \\\n%s\n\n' \
+          "$(sq "${title:-TODO: name this step}")" \
+          "'TODO: say why, and what you should see.'" "$(sq "$line")"
+        title="" ;;
+    esac
+  done < "$1"
+}
+
+cmd_new() {
+  local kind="" steps="" folder title kit file name page=0
+  if [ "${1:-}" = "--page" ]; then need_python; page=1; shift; fi
+  if [ "${1:-}" = "--from" ]; then
+    [ $# -eq 4 ] || die "usage: new --from FILE FOLDER \"Title\""
+    [ -f "$2" ] || die "no such file: $2"
+    steps="$(steps_from "$2")"
+    [ -n "$steps" ] || die "no commands found in $2"
+    kind="commands"; shift 2
+  else
+    [ $# -eq 3 ] || die "usage: new KIND FOLDER \"Title\" (kinds: $(cmd_kits | xargs))"
+    kind="$1"; shift
+  fi
+  folder="${1%/}"; title="$2"
+  check_title "$title"
+  case "$folder" in
+    ''|/*|-*|.|..|../*|*/..|*/../*|*[!A-Za-z0-9._/-]*)
+      die "the folder must be inside this project, using only letters, numbers and . _ - /" ;;
+  esac
+  case "$kind" in ''|*/*|.*) die "no starter kit called '$kind'" ;; esac
+  kit="$(kit_dir "$kind")" || die "no starter kit called '$kind' (kinds: $(cmd_kits | xargs))"
+  [ ! -e "$ROOT/$folder" ] || die "$folder already exists; nothing was changed"
+
+  mkdir -p "$ROOT/$folder"
+  for file in "$kit"/*; do
+    [ -f "$file" ] || continue
+    name="$(basename "$file")"
+    [ "$name" != "page.md" ] || [ "$page" -eq 1 ] || continue
+    fill "$file" "$title" "$folder" "$steps" > "$ROOT/$folder/$name"
+    if [ -x "$file" ]; then chmod +x "$ROOT/$folder/$name"; fi
+  done
+
+  if [ "$page" -eq 1 ]; then cmd_page "$folder"; fi
+
+  cat <<EOF
+Made $folder/. Next:
+  1. Replace each TODO in $folder/teach.sh and $folder/README.md
+  2. Read it through:   ./$folder/teach.sh --dry-run
+  3. Check it:          ./do-nothing/do-nothing check
+EOF
+  if [ "$page" -eq 1 ]; then
+    echo "  4. Finish $folder/page.md, then build its web page again:"
+    echo "                        ./do-nothing/do-nothing pages"
+  else
+    echo "Want a web page for it too?  ./do-nothing/do-nothing page $folder"
+  fi
+}
+
+need_python() { command -v python3 >/dev/null 2>&1 || die "lesson pages need python3"; }
+
+build_pages() { # [--check]
+  lessons | python3 -I -B "$TOOL/pages/build.py" "$ROOT" "$BASH" "$@"
+}
+
+cmd_page() { # folder – add page.md to a lesson, then build
+  local folder="${1:-}"
+  folder="${folder#./}"; folder="${folder%/}"
+  [ $# -eq 1 ] && [ -n "$folder" ] || die "usage: page FOLDER"
+  need_python
+  lessons | grep -xF -- "$folder/teach.sh" >/dev/null || die "no lesson in $folder"
+  if [ ! -e "$ROOT/$folder/page.md" ]; then
+    cp "$TOOL/pages/page.md" "$ROOT/$folder/page.md"
+    echo "Wrote $folder/page.md"
+  fi
+  build_pages
+}
+
+cmd_pages() {
+  case "${1:-}" in ''|--check) ;; *) die "unknown option '$1'" ;; esac
+  need_python
+  build_pages "$@"
+}
+
+lessons() { # every teach.sh in the project, relative to its root
+  (cd "$ROOT" && find . \( -name .git -o -name .venv -o -name node_modules -o -name tmp \
+      -o -path ./do-nothing -o -path ./kits \) -prune -o -name teach.sh -type f -print) \
+    | sed 's|^\./||' | sort
+}
+
+cmd_list() {
+  local lesson out
+  lessons | while IFS= read -r lesson; do
+    out="$("$BASH" "$ROOT/$lesson" --list </dev/null 2>/dev/null)" || out=""
+    printf '%-44s %3d steps  %s\n' "./$lesson" \
+      "$(printf '%s\n' "$out" | grep -cE '^ *[0-9]+\. ' || true)" \
+      "$(printf '%s\n' "$out" | sed -n '1s/ – execution order$//p')"
+  done
+}
+
+FAILS=0; TODOS=0
+fail() { echo "  ✘ $1"; FAILS=$((FAILS + 1)); }
+
+check_diagram() { # file – is it a Wokwi diagram whose wires join parts that exist?
+  python3 -I -c '
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        diagram = json.load(f)
+    ids = [part["id"] for part in diagram["parts"] if part["type"]]
+    ends = [end for wire in diagram["connections"] for end in wire[:2]]
+    for name in ids:
+        if ids.count(name) > 1:
+            sys.exit("two parts are called " + name)
+    for end in ends:
+        part, _, pin = end.partition(":")
+        if not pin or (part not in ids and not part.startswith("$")):
+            sys.exit("a wire goes to " + end + ", which is not a pin on any part")
+except ValueError as error:
+    sys.exit("not valid JSON: " + str(error))
+except (AttributeError, KeyError, TypeError):
+    sys.exit("not a Wokwi diagram: it needs parts, each with an id and a type, and connections")
+' "$1"
+}
+
+check_lesson() { # path to teach.sh, relative to ROOT
+  local lesson="$1" folder out file todo
+  folder="$(dirname "$lesson")"
+  echo "$folder"
+  [ -x "$lesson" ] || fail "teach.sh isn't executable (chmod +x $lesson)"
+  [ -f "$folder/README.md" ] || fail "README.md is missing"
+
+  for file in "$folder"/*.sh; do
+    out="$("$BASH" -n "$file" 2>&1)" || fail "$out"
+  done
+  if command -v python3 >/dev/null 2>&1; then
+    for file in "$folder"/*.py; do
+      [ -f "$file" ] || continue
+      out="$(python3 -I -c 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])' "$file" 2>&1)" \
+        || fail "$file: $(printf '%s\n' "$out" | tail -n 1)"
+    done
+    if [ -f "$folder/diagram.json" ]; then
+      out="$(check_diagram "$folder/diagram.json" 2>&1)" \
+        || fail "$folder/diagram.json: $(printf '%s\n' "$out" | tail -n 1)"
+    fi
+  fi
+
+  if ! out="$("$BASH" "$lesson" --dry-run </dev/null 2>&1)"; then
+    fail "--dry-run stopped: $(printf '%s\n' "$out" | tail -n 1)"
+    return 0
+  fi
+  # Numbered scripts are the lesson's own, so each one mentioned must exist.
+  for file in $(printf '%s\n' "$out" | grep -oE "$folder/[0-9]+_[A-Za-z0-9_-]+\.[a-z]+" | sort -u); do
+    [ -f "$file" ] || fail "a step uses $file, which doesn't exist"
+  done
+
+  # A built page only repeats the TODOs in the files it's made from.
+  todo="$(for file in "$folder"/*; do
+      if [ -f "$file" ] && [ "$file" != "$folder/index.html" ]; then cat "$file"; fi
+    done | grep -c 'TODO:' || true)"
+  if [ "$todo" -gt 0 ]; then
+    echo "  • $todo TODO lines left to write"
+    TODOS=$((TODOS + todo))
+  fi
+}
+
+cmd_check() {
+  local strict=0 count=0 lesson out line
+  case "${1:-}" in '') ;; --strict) strict=1 ;; *) die "unknown option '$1'" ;; esac
+  cd "$ROOT"
+  while IFS= read -r lesson; do
+    [ -n "$lesson" ] || continue
+    count=$((count + 1))
+    check_lesson "$lesson"
+  done <<EOF
+$(lessons)
+EOF
+  if command -v python3 >/dev/null 2>&1 && ! out="$(build_pages --check 2>&1)"; then
+    echo "Lesson pages"
+    while IFS= read -r line; do fail "$line"; done <<EOF
+$out
+EOF
+  fi
+  echo
+  echo "Lessons: $count  Problems: $FAILS  TODOs: $TODOS"
+  [ "$FAILS" -eq 0 ] || exit 1
+  if [ "$strict" -eq 1 ] && [ "$TODOS" -gt 0 ]; then exit 1; fi
+}
+
+cmd_readme() {
+  [ $# -ge 1 ] || die "usage: readme \"Project title\" [--force]"
+  check_title "$1"
+  if [ -e "$ROOT/README.md" ] && [ "${2:-}" != "--force" ]; then
+    die "README.md already exists; add --force to replace it"
+  fi
+  fill "$TOOL/project-readme.md" "$1" "" > "$ROOT/README.md"
+  echo "Wrote README.md"
+  # The index page takes its title from here.
+  if [ -f "$ROOT/index.html" ] && command -v python3 >/dev/null 2>&1; then build_pages || true; fi
+}
+
+cmd_install() {
+  local dest="" update=0 arg
+  for arg in "$@"; do
+    case "$arg" in
+      --update) update=1 ;;
+      -*) die "unknown option '$arg'" ;;
+      *) dest="$arg" ;;
+    esac
+  done
+  [ -n "$dest" ] || die "usage: install DIR [--update]"
+  [ -d "$dest" ] || die "no such folder: $dest"
+  dest="$(cd "$dest" && pwd)"
+  [ "$dest" != "$ROOT" ] || die "that's this project; it already has the tool"
+
+  if [ -e "$dest/do-nothing" ]; then
+    [ "$update" -eq 1 ] || die "$dest/do-nothing already exists; add --update to replace it"
+    # Only replace what git can bring back.
+    [ -n "$(git -C "$dest" ls-files -- do-nothing 2>/dev/null)" ] \
+      || die "$dest/do-nothing isn't committed to git, so replacing it couldn't be undone"
+    [ -z "$(git -C "$dest" status --porcelain --ignored -- do-nothing)" ] \
+      || die "$dest/do-nothing has uncommitted or ignored files; commit or move them first"
+    rm -rf "${dest:?}/do-nothing"
+    cp -R "$TOOL" "$dest/do-nothing"
+    echo "Updated do-nothing/ to $(cat "$TOOL/VERSION"). See what changed: git diff -- do-nothing"
+    return 0
+  fi
+
+  cp -R "$TOOL" "$dest/do-nothing"
+  cat <<EOF
+Installed do-nothing $(cat "$TOOL/VERSION") in $dest/do-nothing. Nothing else was touched.
+
+From $dest:
+  ./do-nothing/do-nothing new scripting lessons/01-first "My first lesson"
+
+If you use a coding agent, add this line to that project's AGENTS.md or CLAUDE.md:
+  When writing lessons, follow do-nothing/AUTHORING.md.
+EOF
+}
+
+command="${1:-help}"
+[ $# -eq 0 ] || shift
+case "$command" in
+  new) cmd_new "$@" ;;
+  page) cmd_page "$@" ;;
+  pages) cmd_pages "$@" ;;
+  kits) cmd_kits ;;
+  list) cmd_list ;;
+  check) cmd_check "$@" ;;
+  readme) cmd_readme "$@" ;;
+  install) cmd_install "$@" ;;
+  help|-h|--help) usage ;;
+  *) echo "do-nothing: unknown command '$command'" >&2; usage >&2; exit 2 ;;
+esac

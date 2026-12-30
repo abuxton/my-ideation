@@ -12,6 +12,7 @@ they earn a repo of their own or get parked.
 | Idea | Status | What it is |
 |---|---|---|
 | [my-social-meter](ideas/my-social-meter/) | growing | A comedy badge whose 5 LEDs drain as people talk and you move around |
+| [my-mystery-miner](ideas/my-mystery-miner/) | growing | Finding out what a very cheap "bitcoin miner" really is, without trusting it |
 | [my-zoltar](ideas/my-zoltar/) | growing | A fortune-teller that talks with Claude, listens and remembers its guests |
 
 Status is one of:
