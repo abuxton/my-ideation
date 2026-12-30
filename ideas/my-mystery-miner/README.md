@@ -17,6 +17,7 @@ Do-nothing lessons for a Mac: they explain each step, show the exact command, an
 | [Put the original software back](lessons/02-put-it-back/README.md) | Only if you need it: **overwrite the board** with that backup, and check it matches |
 | [Bitcoin, explained simply](lessons/03-bitcoin-explained/README.md) | What bitcoin is, as if you were five, and what chance this miner has. Needs no board |
 | [Investigate the backup in a safe lab](lessons/04-safe-lab/README.md) | Take the backup apart in a locked-down container: programs, settings, files and servers. Needs no board |
+| [Start clean with software you can check](lessons/05-clean-start/README.md) | **Erase the board**, install open-source NerdMiner and set it up safely, wallet address included |
 
 ## What it is
 
@@ -36,10 +37,10 @@ Read from photos of the board, and of its screen when it runs from a battery pac
 
 ## Rules until we know more
 
-- Don't give it Wi-Fi details, and don't join its `nmap-2.4g` hotspot or scan its QR code.
-- Don't type a wallet recovery phrase into it, or anywhere it sends you.
+- Don't give the seller's software Wi-Fi details, and don't join its `nmap-2.4g` hotspot or scan its QR code.
+- Never type a wallet recovery phrase or private key into it, or anywhere it sends you. A miner only ever needs a public address.
 - Don't install the seller's drivers or apps.
-- Don't commit a backup. It can hold passwords, and this repo is public. `.gitignore` covers `backup/` and `*.bin`.
+- Don't commit a backup. It can hold passwords, and this repo is public. `.gitignore` covers `backup/`, `firmware/` and `*.bin`.
 
 ## Next
 
