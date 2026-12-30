@@ -36,7 +36,7 @@ dn_steps() {
 - ESP-32S: the computer, with Wi-Fi and Bluetooth
 - a flash memory chip: holds its software and settings
 - CH340C: turns USB into a serial port, a simple two-way text line
-The software is the unknown part. It lives in the flash, so that's what we copy."
+The screen says the software is NMMiner v2.0.04. That's only what it says about itself, so we copy the flash and look."
 
   explain "What could go wrong" \
 "The CH340C can only be a serial port, so a genuine one can't act as a keyboard or a disk. The bigger risk is unknown software on your network. So, for now:
@@ -44,6 +44,14 @@ The software is the unknown part. It lives in the flash, so that's what we copy.
 - don't type a wallet recovery phrase anywhere
 - don't install the seller's drivers or apps
 macOS has its own driver for this chip."
+
+  explain "Its setup hotspot: don't join it" \
+"When this board starts normally, it makes its own Wi-Fi network and waits:
+- the network is called nmap-2.4g
+- the password is 12345678, and it's on the screen
+- the QR code is there for setup too, so don't scan it
+- a countdown runs beneath it
+It wants you to join, then type in your real Wi-Fi details. Don't do either. This isn't your network, and the board isn't on yours. Its name is in the maker's public guide and the password is easy to guess, so anyone nearby could join. Unplug the board when you're not using it. Holding BOOT as you plug in, as we do below, stops the hotspot from starting."
 
   cmd "Check you have Python 3.10 or newer" \
 "Our tools need it. If you see an older version, or an error, run 'brew install python', open a new terminal and check again." \
@@ -71,7 +79,7 @@ macOS has its own driver for this chip."
 2. Plug in one USB cable, one that carries data.
 3. Count to two, then let go.
 4. If macOS asks to allow the accessory, allow it.
-The miner's own screens should NOT appear. A blank or evenly lit screen is fine. If they do appear, unplug it and try again. It can't reach your Wi-Fi without your details.
+The miner's own screens should NOT appear. A blank or evenly lit screen is fine. If they do appear, its hotspot is on too, so unplug it and try again.
 
 Unplug it and stop if you see any of these, because this board shouldn't do them:
 - Keyboard Setup Assistant opens
@@ -145,7 +153,7 @@ Names like NerdMiner or 'stratum' point to mining software. Many links come from
 - $BACKUP, private and read-only
 - $BACKUP.sha256, its fingerprint
 - the explore report
-Next, find out who the servers and wallet addresses belong to. Keep the board off your Wi-Fi until you know. If you ever replace the software, lesson 2 puts the original back."
+Next, find out who the servers and wallet addresses belong to. Keep the board off your Wi-Fi until you know. Lesson 4 takes the backup apart in a safe lab. If you ever replace the software, lesson 2 puts the original back."
 }
 
 dn_main "$@"

@@ -34,7 +34,7 @@ Run these from the `my-mystery-miner` folder.
 3. **"Port is busy" or "Resource busy":** something else has the port open. Close any serial monitor, Arduino IDE or browser flashing page.
 4. **The copy stops partway:** no file was saved. Unplug, hold BOOT, plug in and start the copy again.
 5. **"No matching distribution found for esptool":** `python3` is older than 3.10. Run `brew install python`, open a new terminal and make `.venv` again.
-6. **The miner's own screens appear:** it started normally. Unplug it and plug it in again with BOOT held. It can't use your Wi-Fi without your details.
+6. **The miner's own screens appear:** it started normally, and its `nmap-2.4g` setup hotspot is on. Don't join it. Unplug the board and plug it in again with BOOT held.
 
 ## Put the original software back
 

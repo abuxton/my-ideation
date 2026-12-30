@@ -1,6 +1,6 @@
 # my-mystery-miner
 
-A very cheap "bitcoin miner" from an unknown seller. The mining isn't interesting. What it is, what software it came with, and how to find out without trusting it, is.
+A very cheap "bitcoin miner" from an unknown seller. The mining isn't interesting. What it is, what its software does, and how to find out without trusting it, is.
 
 ## Try it
 
@@ -16,10 +16,11 @@ Do-nothing lessons for a Mac: they explain each step, show the exact command, an
 | [Look inside a mystery miner](lessons/01-look-inside/README.md) | List the USB device, identify the chip, back up its software, explore the backup. Never writes to the board |
 | [Put the original software back](lessons/02-put-it-back/README.md) | Only if you need it: **overwrite the board** with that backup, and check it matches |
 | [Bitcoin, explained simply](lessons/03-bitcoin-explained/README.md) | What bitcoin is, as if you were five, and what chance this miner has. Needs no board |
+| [Investigate the backup in a safe lab](lessons/04-safe-lab/README.md) | Take the backup apart in a locked-down container: programs, settings, files and servers. Needs no board |
 
 ## What it is
 
-Read from photos of the board. Nobody has connected it yet.
+Read from photos of the board, and of its screen when it runs from a battery pack. Nobody has connected it to a computer yet.
 
 | Part | Marking | What it does |
 |---|---|---|
@@ -29,11 +30,13 @@ Read from photos of the board. Nobody has connected it yet.
 | Screen | `TPM408-2.8` | 2.8 inch touchscreen |
 | Also | | USB-C, micro-USB, an empty microSD slot, RST and BOOT buttons |
 
-The software on it is unknown. NerdMiner, or something like it, is a guess.
+**Software:** the screen says NMMiner v2.0.04, a "lottery" miner. The [maker's page](https://github.com/NMminer1024/NMMiner) lists this board. We haven't checked that the software really is what the maker publishes, or whether its source code is public.
+
+**Setup hotspot:** when it starts, it makes its own Wi-Fi network, `nmap-2.4g`, with the password `12345678` on the screen. It waits there for someone to join and type in real Wi-Fi details. Don't join it. The maker's page gives the same network name but says there's no password, so this version differs from that guide.
 
 ## Rules until we know more
 
-- Don't give it Wi-Fi details.
+- Don't give it Wi-Fi details, and don't join its `nmap-2.4g` hotspot or scan its QR code.
 - Don't type a wallet recovery phrase into it, or anywhere it sends you.
 - Don't install the seller's drivers or apps.
 - Don't commit a backup. It can hold passwords, and this repo is public. `.gitignore` covers `backup/` and `*.bin`.
@@ -41,11 +44,12 @@ The software on it is unknown. NerdMiner, or something like it, is a guess.
 ## Next
 
 - [ ] Do the lesson on the real board, and correct anything that doesn't match
-- [ ] Work out what the software is, which servers it contacts and whose wallet it mines for
+- [ ] Investigate the backup with lesson 4: which servers it knows, and whose wallet is in it
+- [ ] Compare the backup with the v2.0.04 the maker publishes
 - [ ] Decide what to turn the board into
 
 ## Notes
 
 - Lessons use the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template). `do-nothing/` is a copy of its tool, so this folder stands alone.
 - [Community notes on this board](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display)
-- [NerdMiner v2](https://github.com/BitMaker-hub/NerdMiner_v2), the likeliest software to compare it with
+- [NMMiner](https://github.com/NMminer1024/NMMiner), the software it says it runs
