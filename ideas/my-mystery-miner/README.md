@@ -15,6 +15,7 @@ Do-nothing lessons for a Mac: they explain each step, show the exact command, an
 |---|---|
 | [Look inside a mystery miner](lessons/01-look-inside/README.md) | List the USB device, identify the chip, back up its software, explore the backup. Never writes to the board |
 | [Put the original software back](lessons/02-put-it-back/README.md) | Only if you need it: **overwrite the board** with that backup, and check it matches |
+| [Bitcoin, explained simply](lessons/03-bitcoin-explained/README.md) | What bitcoin is, as if you were five, and what chance this miner has. Needs no board |
 
 ## What it is
 
