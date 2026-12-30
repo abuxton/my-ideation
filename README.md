@@ -11,7 +11,8 @@ they earn a repo of their own or get parked.
 
 | Idea | Status | What it is |
 |---|---|---|
-| _None yet_ | | |
+| [my-social-meter](ideas/my-social-meter/) | growing | A comedy badge whose 5 LEDs drain as people talk and you move around |
+| [my-zoltar](ideas/my-zoltar/) | growing | A fortune-teller that talks with Claude, listens and remembers its guests |
 
 Status is one of:
 
