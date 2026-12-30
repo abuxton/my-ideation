@@ -38,8 +38,4 @@ Run these from the `my-mystery-miner` folder.
 
 ## Put the original software back
 
-Only needed if you replace it later. This **overwrites everything on the board** with your backup, untrusted software included. Plug in with BOOT held and use your own port name:
-
-```bash
-.venv/bin/esptool --port /dev/cu.usbserial-XXXX --after no-reset write-flash 0 backup/miner-backup.bin
-```
+This lesson never writes to the board's storage. If you replace the software later and want the original again, [lesson 2](../02-put-it-back/README.md) writes this backup back.

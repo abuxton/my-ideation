@@ -116,8 +116,8 @@ The two no-reset options tell esptool not to restart the chip. esptool runs a sm
 "Pull out the USB cable. You don't need the board for the rest of this lesson."
 
   cmd "Protect the backup" \
-"chmod a-w makes the file read-only. shasum prints its fingerprint: save that somewhere, and you can prove later that the file hasn't changed." \
-"chmod a-w $BACKUP && shasum -a 256 $BACKUP"
+"chmod a-w makes the file read-only. shasum works out its fingerprint, and tee shows it and saves it beside the backup. Lesson 2 uses it to prove the file hasn't changed. Keep a copy somewhere else too." \
+"chmod a-w $BACKUP && shasum -a 256 $BACKUP | tee $BACKUP.sha256"
 
   # ── Part 5: explore the copy ───────────────────────────────────────
   explain "How the flash is laid out" \
@@ -143,9 +143,9 @@ Names like NerdMiner or 'stratum' point to mining software. Many links come from
   explain "Recap" \
 "You identified the board and copied its software without starting it. Keep:
 - $BACKUP, private and read-only
-- its fingerprint
+- $BACKUP.sha256, its fingerprint
 - the explore report
-Next, find out who the servers and wallet addresses belong to. Keep the board off your Wi-Fi until you know. The README says how to put the software back if you ever replace it."
+Next, find out who the servers and wallet addresses belong to. Keep the board off your Wi-Fi until you know. If you ever replace the software, lesson 2 puts the original back."
 }
 
 dn_main "$@"

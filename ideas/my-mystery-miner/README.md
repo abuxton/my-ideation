@@ -4,7 +4,7 @@ A very cheap "bitcoin miner" from an unknown seller. The mining isn't interestin
 
 ## Try it
 
-A do-nothing lesson for a Mac: it explains each step, shows the exact command, and runs nothing unless you press `r`. Run it from this folder:
+Do-nothing lessons for a Mac: they explain each step, show the exact command, and run nothing unless you press `r`. Start with lesson 1, from this folder:
 
 ```bash
 ./lessons/01-look-inside/teach.sh --dry-run   # read it all, run nothing
@@ -13,7 +13,8 @@ A do-nothing lesson for a Mac: it explains each step, shows the exact command, a
 
 | Lesson | What it teaches |
 |---|---|
-| [Look inside a mystery miner](lessons/01-look-inside/README.md) | List the USB device, identify the chip, back up its software, explore the backup |
+| [Look inside a mystery miner](lessons/01-look-inside/README.md) | List the USB device, identify the chip, back up its software, explore the backup. Never writes to the board |
+| [Put the original software back](lessons/02-put-it-back/README.md) | Only if you need it: **overwrite the board** with that backup, and check it matches |
 
 ## What it is
 
