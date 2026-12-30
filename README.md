@@ -13,6 +13,7 @@ they earn a repo of their own or get parked.
 |---|---|---|
 | [my-social-meter](ideas/my-social-meter/) | growing | A comedy badge whose 5 LEDs drain as people talk and you move around |
 | [my-zoltar](ideas/my-zoltar/) | growing | A fortune-teller that talks with Claude, listens and remembers its guests |
+| [my-yellow-display](ideas/my-yellow-display/) | seed | Giving a cheap "bitcoin miner" touchscreen board a better job, starting with a GitHub desk display |
 
 Status is one of:
 
