@@ -4,3 +4,6 @@ firmware/
 *.bin
 .venv/
 __pycache__/
+
+# Made by lesson 7.
+simulator/

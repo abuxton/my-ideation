@@ -19,6 +19,7 @@ Do-nothing lessons for a Mac: they explain each step, show the exact command, an
 | [Investigate the backup in a safe lab](lessons/04-safe-lab/README.md) | Take the backup apart in a locked-down container: programs, settings, files and servers. Needs no board |
 | [Start clean with software you can check](lessons/05-clean-start/README.md) | **Erase the board**, install open-source NerdMiner and set it up safely, wallet address included |
 | [Set up NMMiner with your eyes open](lessons/06-nmminer/README.md) | Compare the seller's copy with the maker's, install the maker's if you want, and set it up without losing the licence |
+| [Tour the ports, then try them on a simulated board](lessons/07-ports-and-simulator/README.md) | What every socket and button is for, and a simulated ESP32 and screen to try them on. Needs the board only to look at |
 
 ## What it is
 
@@ -30,7 +31,7 @@ Read from photos of the board, and of its screen when it runs from a battery pac
 | Main chip | `ESP-32S` | ESP32 module with Wi-Fi and Bluetooth |
 | USB chip | `WCH CH340C` | Turns USB into a serial port |
 | Screen | `TPM408-2.8` | 2.8 inch touchscreen |
-| Also | | USB-C, micro-USB, an empty microSD slot, RST and BOOT buttons |
+| Also | | USB-C, micro-USB, an empty microSD slot, RST and BOOT buttons. [Every port explained](lessons/07-ports-and-simulator/README.md#the-ports) |
 
 **Software:** the screen says NMMiner v2.0.04, a "lottery" miner. The [maker's page](https://github.com/NMminer1024/NMMiner) lists this board. We haven't yet checked that it's what the maker publishes, which lesson 6 does, and we found no public source code. This board has a working licence.
 
@@ -69,6 +70,7 @@ The board holds one program at a time. **Make the backup first, while the licenc
 - [ ] Investigate the backup with lesson 4: which servers it knows, and whose wallet is in it
 - [ ] Compare the backup with the v2.0.04 the maker publishes, in lesson 6
 - [ ] Set up both miners and fill in the comparison
+- [ ] Try the ports in the simulator, with lesson 7
 - [ ] Decide what to turn the board into
 
 ## Notes
