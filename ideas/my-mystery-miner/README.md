@@ -75,6 +75,6 @@ The board holds one program at a time. **Make the backup first, while the licenc
 
 ## Notes
 
-- Lessons use the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template). `do-nothing/` is a copy of its tool, so this folder stands alone.
+- Lessons use the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template). They share the copy of its tool in [`do-nothing/`](../../do-nothing/) at the top of this repo, and run from this folder. If this idea moves to its own repo, it needs its own copy.
 - [Community notes on this board](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display)
 - [NMMiner](https://github.com/NMminer1024/NMMiner), the software it says it runs

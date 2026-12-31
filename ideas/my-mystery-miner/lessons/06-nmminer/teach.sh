@@ -6,7 +6,10 @@
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
 until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. do-nothing/do-nothing.sh || exit 1
+TOOL="$PWD/do-nothing/do-nothing.sh"
+# Run from this idea's folder, so backup/ and the rest stay where git ignores them.
+cd "$LESSON/../.." || exit 1
+. "$TOOL" || exit 1
 
 DN_TITLE="Set up NMMiner with your eyes open"
 DN_DESC="NMMiner is the software the board came with. Find out if the seller's copy is the

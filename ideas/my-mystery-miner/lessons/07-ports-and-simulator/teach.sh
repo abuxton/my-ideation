@@ -6,7 +6,10 @@
 LESSON="$(cd "$(dirname "$0")" && pwd)"
 cd "$LESSON" || exit 1
 until [ -f do-nothing/do-nothing.sh ] || [ "$PWD" = / ]; do cd ..; done
-. do-nothing/do-nothing.sh || exit 1
+TOOL="$PWD/do-nothing/do-nothing.sh"
+# Run from this idea's folder, so backup/ and the rest stay where git ignores them.
+cd "$LESSON/../.." || exit 1
+. "$TOOL" || exit 1
 
 DN_TITLE="Tour the ports, then try them on a simulated board"
 DN_DESC="Find out what every socket and button on your board is for. You will:
