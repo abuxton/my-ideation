@@ -7,7 +7,7 @@
 <style>
 @font-face { font-family: B612; src: url(fonts/b612-regular.woff2) format("woff2"); }
 @font-face { font-family: B612; font-weight: 700; src: url(fonts/b612-bold.woff2) format("woff2"); }
-:root { color-scheme: dark; --panel: #263150; --raised: #3a4870; --ink: #f2f4fa; --soft: #bcc6de; --lens: #ffc21a; }
+:root { color-scheme: dark; --panel: #263150; --raised: #3a4870; --ink: #f2f4fa; --soft: #bcc6de; --lens: #8fb8ff; }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--panel); color: var(--ink);
   font: 15px/1.4 B612, Verdana, sans-serif; overflow: hidden; }
@@ -20,14 +20,28 @@ canvas:active { cursor: grabbing; }
 #source { position: absolute; right: 12px; bottom: 8px; margin: 0; font-size: 13px; text-shadow: 0 1px 4px #000c; }
 #source a { color: var(--ink); }
 
-/* The reach control is marked like the distance scale on a camera lens. */
+#key { display: block; margin-top: 8px; font-size: 14px; }
+#key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; border: 2px solid var(--c); }
+#key span { margin-right: 14px; white-space: nowrap; }
+#key span:first-child { --c: #3dff7a; } #key span:first-child i { background: var(--c); }
+#key span:last-child { --c: #ffd21f; }
+
+/* The range control is marked like the distance scale on a camera lens. */
 #lens { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 92px; height: min(340px, 78%); padding: 16px 0;
   background: #12182acc; border-radius: 14px 0 0 14px; }
 #lens b { position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 6px; text-align: center; font-size: 14px; text-shadow: 0 1px 4px #000c; }
 #scale { position: relative; height: 100%; }
 #scale i { position: absolute; left: 46px; font-style: normal; font-size: 13px; translate: 0 50%; line-height: 1; white-space: nowrap; }
 #scale i::before { content: ""; position: absolute; right: calc(100% + 6px); top: 50%; width: 10px; height: 1px; background: var(--soft); }
-#scale input { position: absolute; left: 4px; top: -11px; width: 32px; height: calc(100% + 22px); margin: 0; writing-mode: vertical-lr; direction: rtl; accent-color: var(--lens); }
+#scale::before, #span { content: ""; position: absolute; left: 18px; width: 4px; border-radius: 2px; }
+#scale::before { top: 0; bottom: 0; background: #ffffff40; }
+#span { background: var(--lens); }
+/* Two sliders on one track: only their thumbs take the pointer. */
+#scale input { position: absolute; left: 4px; top: -11px; width: 32px; height: calc(100% + 22px); margin: 0; writing-mode: vertical-lr; direction: rtl;
+  appearance: none; background: none; pointer-events: none; }
+#scale input::-webkit-slider-runnable-track { background: none; }
+#scale input::-webkit-slider-thumb { appearance: none; pointer-events: auto; width: 26px; height: 22px; border-radius: 7px; border: 0; background: var(--ink); cursor: ns-resize; }
+#scale input::-moz-range-thumb { pointer-events: auto; width: 26px; height: 22px; border-radius: 7px; border: 0; background: var(--ink); cursor: ns-resize; }
 
 form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 20px; }
 form > div { display: flex; gap: 6px; }
@@ -35,6 +49,9 @@ label { display: flex; align-items: center; gap: 8px; color: var(--soft); white-
 button, select { font: inherit; color: var(--ink); background: var(--raised); border: 0; border-radius: 8px; min-height: 40px; padding: 0 14px; cursor: pointer; }
 button:hover, select:hover { background: #4a5a88; }
 button[aria-pressed=true] { background: var(--ink); color: var(--panel); }
+.source { display: inline-flex; align-items: center; gap: 7px; }
+.source svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: .24; stroke-linecap: round; stroke-linejoin: round; }
+.source[aria-pressed=false] { color: var(--soft); text-decoration: line-through; }
 button:disabled { opacity: .45; cursor: default; }
 input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--lens); }
 #time { width: 130px; accent-color: var(--lens); }
@@ -42,26 +59,37 @@ output { color: var(--ink); min-width: 5ch; }
 :focus-visible { outline: 3px solid var(--lens); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 700px) { form { padding: 10px 12px; gap: 8px 12px; } #hint { left: 12px; font-size: 14px; }
-  #lens { top: 48px; translate: none; height: calc(50% - 60px); background: #12182a80; } button, select { padding: 0 10px; } }
+  #lens { top: 48px; translate: none; height: calc(50% - 60px); background: #12182a80; } button, select { padding: 0 10px; }
+  #scale i:nth-of-type(2), #scale i:nth-of-type(4), #scale i:nth-of-type(7) { display: none; }
+  #key { display: grid; gap: 2px; }
+  .source { flex-direction: column; justify-content: center; gap: 1px; font-size: 13px; min-height: 46px; padding: 0 8px; } }
 </style>
 </head>
 <body>
 <main>
-  <canvas id="view" tabindex="0" aria-label="A street seen through the glasses. Arrow keys look around, W A S D walk, Enter zooms in, Escape goes back."></canvas>
-  <p id="hint"></p>
+  <canvas id="view" tabindex="0" aria-label="A street seen through the glasses. Arrow keys look around, W A S D walk, 1, 2 and 3 change the view, Enter opens a place, Escape goes back."></canvas>
+  <div id="hint"><span id="say"></span><span id="key"><span><i></i>In sight, below the horizon</span><span><i></i>Hidden, above it</span></span></div>
   <div id="lens">
-    <b>Reach</b>
-    <div id="scale"><input id="reach" type="range" min="0" max="1" step="0.01" value="0" aria-label="Reach"></div>
+    <b>Range</b>
+    <div id="scale"><div id="span"></div>
+      <input id="nearest" type="range" min="0" max="1" step="0.01" value="0" aria-label="Nearest place shown">
+      <input id="farthest" type="range" min="0" max="1" step="0.01" value="0.61" aria-label="Furthest place shown"></div>
   </div>
   <p id="source"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
   <p id="spoken" class="sr" aria-live="polite"></p>
 </main>
 <form>
   <div>
-    <button type="button" id="in">Zoom in</button>
+    <button type="button" id="in">Open</button>
     <button type="button" id="out">Go back</button>
     <button type="button" id="hide" aria-pressed="false">Hide layer</button>
   </div>
+  <div role="group" aria-label="View" id="views">
+    <button type="button" data-lift="0" aria-pressed="true">Street</button>
+    <button type="button" data-lift="0.5" aria-pressed="false">Raised</button>
+    <button type="button" data-lift="1" aria-pressed="false">Above</button>
+  </div>
+  <div role="group" aria-label="Sources" id="sources"></div>
   <div role="group" aria-label="Screen">
     <button type="button" id="glasses" aria-pressed="true">Glasses</button>
     <button type="button" id="handheld" aria-pressed="false">Handheld</button>
@@ -73,6 +101,7 @@ output { color: var(--ink); min-width: 5ch; }
 </form>
 <script src="hud.wasm.js"></script>
 <script src="kinds.js"></script>
+<script src="sources.js"></script>
 <script src="hours.js"></script>
 <script src="streets/east-grinstead.js"></script>
 <script src="street.js"></script>

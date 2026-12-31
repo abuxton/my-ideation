@@ -172,8 +172,8 @@ window.STREET = {
     { name: "Saint Hill Manor", kind: 3, what: "Country house", at: [-1457,-2043], building: false },
     { name: "Queen Victoria Hospital", kind: 6, what: "Hospital", at: [274,1247], building: false },
     // These were paying for adverts in Google Maps when we searched from here
-    { name: "Gravetye Manor", kind: 0, what: "Country house hotel", at: [-3563,-3842], building: false, ads: [{ text: "Google Maps ad for \"restaurants\"" }] },
-    { name: "Travelodge", kind: 6, what: "Hotel", at: [-198,247], building: false, ads: [{ text: "Google Maps ad for \"hotels\"" }] },
-    { name: "Premier Inn", kind: 6, what: "Hotel", at: [-2338,1809], building: false, ads: [{ text: "Google Maps ad for \"hotels\"" }] },
+    { name: "Gravetye Manor", kind: 0, what: "Country house hotel", at: [-3563,-3842], building: false, ads: [{ text: "Google Maps ad for \"restaurants\"", google: true }] },
+    { name: "Travelodge", kind: 6, what: "Hotel", at: [-198,247], building: false, ads: [{ text: "Google Maps ad for \"hotels\"", google: true }] },
+    { name: "Premier Inn", kind: 6, what: "Hotel", at: [-2338,1809], building: false, ads: [{ text: "Google Maps ad for \"hotels\"", google: true }] },
   ],
 };

@@ -1,7 +1,6 @@
 // Draws the street from its map outlines: plain walls and roofs in muted
 // colours, so the layer supplies the colour. WebGL, drawn behind the layer.
 window.makeStreet = (street) => {
-  const EYE = 1.7;
   const STYLES = {
     timber: [198, 192, 180], white: [206, 205, 200], brick: [142, 94, 78], stone: [168, 152, 126],
     blue: [132, 146, 162], cream: [192, 178, 150], tower: [146, 138, 122],
@@ -46,13 +45,14 @@ window.makeStreet = (street) => {
     });
 
   // Walls, windows, beams and roofs
-  const walls = [];
+  const walls = [], solid = [];  // walls you can walk up to, and all that block the view
   for (const [style, storeys, outline] of street.buildings) {
     const colour = shade(STYLES[style], 0.9 + random() * 0.18), top = style === "tower" ? 27 : storeys * 2.7 + 0.9;
     const middle = [0, 1].map((k) => outline.reduce((s, p) => s + p[k], 0) / outline.length);
     outline.forEach((a, i) => {
       const b = outline[(i + 1) % outline.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (l < 0.3) return;
+      solid.push([...a, ...b, style === "tower" ? top : top + 1.5]);  // most of the roof
       let nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       if (inside(outline, mx + nx * 0.2, my + ny * 0.2)) { nx = -nx; ny = -ny; }
@@ -65,10 +65,11 @@ window.makeStreet = (street) => {
         const inner = ([x, y]) => [x + (middle[0] - x) * 0.55, y + (middle[1] - y) * 0.55, top + 2.6];
         const tile = style === "stone" && storeys === 3 ? [104, 100, 96] : [112, 76, 62];
         quad([...a, top], [...b, top], inner(b), inner(a), shade(tile, 0.85 + 0.15 * nx));
+        quad(inner(a), inner(b), [...middle, top + 2.6], inner(a), shade(tile, 0.95));  // the flat top
       } else for (const s of [0, l - 1.2]) panel(s, s + 1.2, top, top + 3, 0, wall);
 
       if (l < 2 || inAny(mx + nx * 0.6, my + ny * 0.6) || roadDistance(mx, my) > 18) return;
-      walls.push({ a, b, l, panel });
+      walls.push({ a, b, l, nx, ny, panel });
       if (style === "tower") return;
       const across = Math.max(1, Math.round(l / 2.8));
       for (let floor = 0; floor < storeys; floor++)
@@ -84,11 +85,29 @@ window.makeStreet = (street) => {
     });
   }
 
-  // A shopfront on the nearest wall for each business, so a misplaced label shows.
+  // Where each place is anchored: just outside its own front wall, so that the
+  // buildings beside it don't count as hiding it. Then a shopfront there for each
+  // business, so a misplaced label shows.
   for (const p of street.places) {
-    if (p.building === false) continue;
+    [p.east, p.north] = p.at;
+    // Past the mapped buildings there is no telling what is in the way.
+    const { west, east, south, north } = street.bounds;
+    const mapped = p.east > west && p.east < east && p.north > south && p.north < north;
+    p.height = mapped ? 3 : 0;
+    p.radius = 0.5;
     const near = walls.map((w) => ({ w, ...nearest(w.a, w.b, ...p.at) })).sort((x, y) => x.d - y.d)[0];
-    if (!near || near.d > 4) continue;
+    if (!near || near.d > (p.building === false ? 1.5 : 4)) {
+      const own = street.buildings.find((b) => inside(b[2], ...p.at));
+      if (own) {
+        p.height = own[0] === "tower" ? 27 : own[1] * 2.7;
+        p.radius = Math.max(...own[2].map(([x, y]) => Math.hypot(x - p.east, y - p.north))) + 0.1;
+      }
+      continue;
+    }
+    const { a, b, nx, ny } = near.w;
+    p.east = a[0] + (b[0] - a[0]) * near.t + nx * 0.6;
+    p.north = a[1] + (b[1] - a[1]) * near.t + ny * 0.6;
+    if (p.building === false) continue;
     const { l, panel } = near.w, wide = Math.min(l * 0.9, 4.6), s = Math.max(wide / 2, Math.min(l - wide / 2, near.t * l));
     panel(s - wide / 2, s + wide / 2, 0.4, 2.5, 0.09, [78, 90, 102], 1);
     panel(s - wide / 2 - 0.1, s + wide / 2 + 0.1, 2.5, 3.1, 0.14, [[52, 62, 58], [66, 48, 50], [46, 54, 74], [70, 64, 56]][Math.floor(random() * 4)]);
@@ -109,23 +128,23 @@ window.makeStreet = (street) => {
     for (const [type, source] of [
       [gl.VERTEX_SHADER, `
         attribute vec3 at; attribute vec3 colour; attribute float glow;
-        uniform vec3 eye; uniform vec4 turn; uniform vec2 zoom;
+        uniform vec3 eye; uniform float near; uniform vec4 turn; uniform vec2 zoom;
         varying vec3 c; varying float g; varying vec3 away;
         void main() {
           vec3 p = at - eye;
           float ahead = p.x * turn.x + p.y * turn.y;
           float depth = ahead * turn.w + p.z * turn.z;
           gl_Position = vec4(zoom.x * (p.x * turn.y - p.y * turn.x), zoom.y * (p.z * turn.w - ahead * turn.z),
-                             depth * 1.0001 - 0.5, depth);
+                             depth * 1.0001 - 2.0 * near, depth);
           c = colour; g = glow; away = p;
         }`],
       [gl.FRAGMENT_SHADER, `
         precision highp float;
         varying vec3 c; varying float g; varying vec3 away;
-        uniform float sun; uniform vec3 low;
+        uniform float sun; uniform float clear; uniform vec3 low;
         void main() {
           vec3 lit = mix(c * sun, vec3(0.84, 0.66, 0.41), g * clamp((0.85 - sun) * 2.5, 0.0, 1.0));
-          gl_FragColor = vec4(mix(lit, low, 1.0 - exp(-length(away) / 1100.0)), 1.0);
+          gl_FragColor = vec4(mix(lit, low, 1.0 - exp(-length(away) / clear)), 1.0);
         }`],
     ]) {
       const shader = gl.createShader(type);
@@ -161,15 +180,18 @@ window.makeStreet = (street) => {
   };
 
   return {
+    walls: solid,
+
     walkable(e, n) {
       const b = street.bounds;
       return e > b.west && e < b.east && n > b.south && n < b.north &&
         ![[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].some(([x, y]) => inAny(e + x, n + y));
     },
 
-    draw(c, w, h, focal, me, minute, ratio) {
-      const { top, low, sun } = light(minute / 60), a = me.heading / 57.29578, p = me.pitch / 57.29578;
-      const horizon = h / 2 + focal * Math.tan(p), sky = c.createLinearGradient(0, horizon - focal * 0.75, 0, horizon);
+    // from: where the picture is taken from, { east, north, up, heading, pitch }.
+    draw(c, w, h, focal, from, minute, ratio) {
+      const { top, low, sun } = light(minute / 60), a = from.heading / 57.29578, p = from.pitch / 57.29578;
+      const horizon = h / 2 + focal * Math.max(-20, Math.tan(p)), sky = c.createLinearGradient(0, horizon - focal * 0.75, 0, horizon);
       sky.addColorStop(0, css(top));
       sky.addColorStop(1, css(low));
       c.fillStyle = sky;
@@ -179,7 +201,10 @@ window.makeStreet = (street) => {
       if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
       gl.viewport(0, 0, pw, ph);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform3f(uniform("eye"), me.east, me.north, EYE);
+      gl.uniform3f(uniform("eye"), from.east, from.north, from.up);
+      // Up high, nothing is close. Moving the near limit out keeps the ground from flickering.
+      gl.uniform1f(uniform("near"), Math.max(0.25, from.up / 5));
+      gl.uniform1f(uniform("clear"), 1100 + from.up * 12);
       gl.uniform4f(uniform("turn"), Math.sin(a), Math.cos(a), Math.sin(p), Math.cos(p));
       gl.uniform2f(uniform("zoom"), (2 * focal) / w, (2 * focal) / h);
       gl.uniform1f(uniform("sun"), sun);

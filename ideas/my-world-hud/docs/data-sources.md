@@ -50,6 +50,11 @@ What the simulator uses for East Grinstead High Street, gathered on 31 December
 
 Things to know:
 
+- **Source icons** are worked out from the `checked` and `ads` fields. Opening
+  times stay with the place whichever source is on, because the data doesn't
+  record which one gave them.
+- **What is hidden** is worked out from the outlines and heights above, so a
+  wrong height can put a place on the wrong side of the horizon.
 - **Adverts.** Google Maps showed one for "restaurants" (Gravetye Manor, 5 km
   away) and two for "hotels" (Premier Inn and Travelodge). None was for a
   business on the High Street. They depend on the search, so another person or
