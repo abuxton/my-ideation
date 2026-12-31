@@ -156,6 +156,22 @@ works "taking every page away" "$TOOL_CMD" pages
 if [ -e index.html ] || [ -e lessons/02-two/index.html ]; then flunk "removes the built ones"; else pass "removes the built ones"; fi
 works "and leaves the rest" -c 'grep -qx mine lessons/03-three/index.html'
 
+# A project inside this one
+rm -r lessons
+mkdir -p ideas/one && ln -s ../../do-nothing ideas/one/do-nothing
+works "new, in a project inside" ideas/one/do-nothing/do-nothing new --page scripting lessons/01-in "Inside"
+works "its index is its own" -c 'grep -q lessons/01-in/index.html ideas/one/index.html && [ ! -e index.html ]'
+works "the outer check passes" "$TOOL_CMD" check
+says "and counts its lessons" "Lessons: 1  Problems: 0"
+echo 'More.' >> ideas/one/lessons/01-in/page.md
+refuses "the outer check finds its stale page" "$TOOL_CMD" check
+says "and says where" "(in ideas/one)"
+works "the outer pages builds it" "$TOOL_CMD" pages
+works "and adds no outer index" -c '[ ! -e index.html ]'
+works "the outer project can have pages too" "$TOOL_CMD" new --page scripting lessons/01-out "Outside"
+works "its index leaves the inner lessons out" -c 'grep -q 01-out index.html && ! grep -q 01-in index.html'
+works "and both are up to date" "$TOOL_CMD" pages --check
+
 # Installing in another project
 O="$WORK/other"; mkdir "$O"; git -C "$O" init -q; echo keep > "$O/README.md"
 g() { git -C "$O" -c user.name=t -c user.email=t@example.com "$@"; }

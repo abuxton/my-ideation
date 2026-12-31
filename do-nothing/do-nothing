@@ -147,8 +147,34 @@ EOF
 
 need_python() { command -v python3 >/dev/null 2>&1 || die "lesson pages need python3"; }
 
-build_pages() { # [--check]
-  lessons | python3 -I -B "$TOOL/pages/build.py" "$ROOT" "$BASH" "$@"
+project_of() { # lesson – the nearest folder above it with its own do-nothing/, or .
+  local dir
+  dir="$(dirname "$1")"
+  while [ "$dir" != . ] && [ ! -f "$ROOT/$dir/do-nothing/do-nothing" ]; do dir="$(dirname "$dir")"; done
+  echo "$dir"
+}
+
+build_pages() { # [--check] – a project inside this one builds its own pages and index
+  local lesson dir own="" inner=$'\n' bad=0
+  while IFS= read -r lesson; do
+    [ -n "$lesson" ] || continue
+    dir="$(project_of "$lesson")"
+    if [ "$dir" = . ]; then own="$own$lesson"$'\n'; continue; fi
+    case "$inner" in *$'\n'"$dir"$'\n'*) ;; *) inner="$inner$dir"$'\n' ;; esac
+  done <<EOF
+$(lessons)
+EOF
+  if [ -n "$own" ] || [ "$inner" = $'\n' ]; then
+    printf '%s' "$own" | python3 -I -B "$TOOL/pages/build.py" "$ROOT" "$BASH" "$@" || bad=1
+  fi
+  while IFS= read -r dir; do
+    [ -n "$dir" ] || continue
+    [ "${1:-}" = "--check" ] || echo "$dir:"
+    "$BASH" "$ROOT/$dir/do-nothing/do-nothing" pages "$@" </dev/null || { echo "(in $dir)" >&2; bad=1; }
+  done <<EOF
+$inner
+EOF
+  return "$bad"
 }
 
 cmd_page() { # folder – add page.md to a lesson, then build
