@@ -10,3 +10,6 @@ __pycache__/
 .terraform/
 *.tfstate
 *.tfstate.*
+
+# Scratch files. tmp/.gitkeep is already tracked, so the folder stays
+tmp/
