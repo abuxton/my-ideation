@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look inside a mystery miner</title>
+<meta name="description" content="List a cheap ESP32 &quot;bitcoin miner&quot; on your Mac, identify its chip, back up its software and explore the backup, without running that software or trusting it.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 1 of 7</div>
+  <h1>Look inside a mystery miner</h1>
+  <p class="lede">List a cheap ESP32 "bitcoin miner" on your Mac, identify its chip, back up its software and explore the backup, without running that software or trusting it.</p>
+  <div class="facts">
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li>a Mac with Python 3.10 or newer</li><li>the board, with no microSD card in it</li><li>a USB cable that carries data</li><li>about 20 minutes, 6 of them waiting for the copy</li></ul>
+<p><strong>Tested on hardware:</strong> not yet. The explore script has been tested on a made-up backup, and the rest checked against <a href="https://docs.espressif.com/projects/esptool/en/latest/esp32/">Espressif's esptool documentation</a>.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/01-look-inside/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>What you have</h2>
+<p>The back of the board says ESP32-2432S028. It's a hobby touchscreen board, not special mining hardware. Three parts matter here:</p>
+<ul><li>ESP-32S: the computer, with Wi-Fi and Bluetooth</li><li>a flash memory chip: holds its software and settings</li><li>CH340C: turns USB into a serial port, a simple two-way text line</li></ul>
+<p>The screen says the software is NMMiner v2.0.04. That's only what it says about itself, so we copy the flash and look.</p>
+</section>
+<section class="step">
+<h2>What could go wrong</h2>
+<p>The CH340C can only be a serial port, so a genuine one can't act as a keyboard or a disk. The bigger risk is unknown software on your network. So, for now:</p>
+<ul><li>don't give it Wi-Fi details</li><li>don't type a wallet recovery phrase anywhere</li><li>don't install the seller's drivers or apps</li></ul>
+<p>macOS has its own driver for this chip.</p>
+</section>
+<section class="step">
+<h2>Its setup hotspot: don't join it</h2>
+<p>When this board starts normally, it makes its own Wi-Fi network and waits:</p>
+<ul><li>the network is called nmap-2.4g</li><li>the password is 12345678, and it's on the screen</li><li>the QR code is there for setup too, so don't scan it</li><li>a countdown runs beneath it. At zero the board restarts and waits again</li></ul>
+<p>It wants you to join, then type in your real Wi-Fi details. Don't do either. This isn't your network, and the board isn't on yours. Its name is in the maker's public guide and the password is easy to guess, so anyone nearby could join. Unplug the board when you're not using it. Holding BOOT as you plug in, as we do below, stops the hotspot from starting.</p>
+</section>
+<section class="step">
+<h2>Check you have Python 3.10 or newer</h2>
+<p>Our tools need it. If you see an older version, or an error, run 'brew install python', open a new terminal and check again.</p>
+<div class="shell"><pre>python3 --version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Make a private place for the tools</h2>
+<p>A virtual environment (.venv/) keeps the tools inside this folder, so deleting it removes them. --clear empties any existing .venv first.</p>
+<div class="shell"><pre>python3 -m venv --clear .venv</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Install esptool</h2>
+<p>esptool is made by Espressif, who make the ESP32. It talks to the chip over USB. This downloads it from PyPI, Python's package site. You should see v5.7.0.</p>
+<div class="shell"><pre>.venv/bin/python -m pip install esptool==5.7.0 &amp;&amp; .venv/bin/esptool version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>List your serial ports without the board</h2>
+<p>This is the 'before' picture. macOS shows each serial port as a file in /dev whose name starts with cu. You may see Bluetooth-Incoming-Port and a few others. Remember what's here.</p>
+<div class="shell"><pre>ls /dev/cu.*</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>What the BOOT button does</h2>
+<p>When an ESP32 starts, it checks one pin. The BOOT button holds that pin low, and then the chip waits for instructions instead of starting its software. That waiting program, the bootloader, is built into the chip, so the seller can't have changed it.</p>
+</section>
+<section class="step">
+<h2>Plug it in with BOOT held down</h2>
+<p class="hint">You do this by hand</p>
+<p>BOOT is the lower of the two small buttons, below RST.</p>
+<ol><li>Hold BOOT down.</li><li>Plug in one USB cable, one that carries data.</li><li>Count to two, then let go.</li><li>If macOS asks to allow the accessory, allow it.</li></ol>
+<p>The miner's own screens should NOT appear. A blank or evenly lit screen is fine. If they do appear, its hotspot is on too, so unplug it and try again.</p>
+<p>Unplug it and stop if you see any of these, because this board shouldn't do them:</p>
+<ul><li>Keyboard Setup Assistant opens</li><li>a new disk appears</li><li>a new network connection appears</li></ul>
+</section>
+<section class="step">
+<h2>List your serial ports again</h2>
+<p>Compare this with the first list. You should see one new name containing 'usbserial' or 'wchusbserial'. If not, try another cable: USB-A to USB-C is a good one to try. Hold BOOT each time you plug in.</p>
+<div class="shell"><pre>ls /dev/cu.*</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Ask the USB device who it is</h2>
+<p>Every USB device gives a maker number and a product number. Look for VID:PID=1A86:7523. 1A86 is WCH, who make the CH340. A device can lie about its numbers, but these should match the chip on the board.</p>
+<div class="shell"><pre>.venv/bin/python -m serial.tools.list_ports -v</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Which port is it?</h2>
+<p>Type the new name from your list, starting with /dev/cu. If one is offered below, check it's the same.</p>
+<div class="note">The commands on this page use <code>&lt;PORT&gt;</code>. Swap in your own answer when you type them.</div>
+</section>
+<section class="step">
+<h2>Identify the chip and its memory</h2>
+<p>esptool asks the bootloader what it's running on. You should see:</p>
+<ul><li>an ESP32 chip type</li><li>a MAC address, its unique network address</li><li>a flash size, probably 4MB</li></ul>
+<p>The two no-reset options tell esptool not to restart the chip. esptool runs a small helper in the chip's temporary memory. It doesn't write to the flash.</p>
+<div class="shell"><pre>.venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' flash-id</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Make a folder for the backup</h2>
+<p>backup/ is in .gitignore, so git won't publish it. A backup can hold Wi-Fi passwords and wallet addresses.</p>
+<div class="shell"><pre>mkdir -p backup</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Copy all of the flash to your Mac</h2>
+<p>This reads from address 0 to the end, and changes nothing on the board. 4MB takes about 6 minutes. The file is saved only at the end, so leave it connected. If a backup is already there, this stops with an error so you keep the original.</p>
+<div class="shell"><pre>[ ! -e backup/miner-backup.bin ] &amp;&amp; .venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' read-flash 0 ALL backup/miner-backup.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check the copy against the board</h2>
+<p>The chip works out a fingerprint of its flash, and esptool compares it with your file. Look for a message that verification was successful. If they differ, delete the backup and copy it again.</p>
+<div class="shell"><pre>.venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' verify-flash 0 backup/miner-backup.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Unplug the board</h2>
+<p class="hint">You do this by hand</p>
+<p>Pull out the USB cable. You don't need the board for the rest of this lesson.</p>
+</section>
+<section class="step">
+<h2>Protect the backup</h2>
+<p>chmod a-w makes the file read-only. shasum works out its fingerprint, and tee shows it and saves it beside the backup. Lesson 2 uses it to prove the file hasn't changed. Keep a copy somewhere else too.</p>
+<div class="shell"><pre>chmod a-w backup/miner-backup.bin &amp;&amp; shasum -a 256 backup/miner-backup.bin | tee backup/miner-backup.bin.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>How the flash is laid out</h2>
+<p>The flash is divided up like a disk. A table at address 0x8000 lists the parts, called partitions:</p>
+<ul><li>app: a program the chip can run</li><li>nvs: saved settings, often including Wi-Fi details</li><li>spiffs, littlefs or fat: a small filesystem</li><li>ota: which app to start after an update</li></ul>
+<p>Your backup is only data on your Mac. Reading it can't run it.</p>
+</section>
+<section class="step">
+<h2>Explore the backup</h2>
+<p>The script prints itself first, then its report:</p>
+<ul><li>the partitions</li><li>the name, version and build date of each app</li><li>web addresses, servers and bitcoin addresses in the text</li></ul>
+<p>Names like NerdMiner or 'stratum' point to mining software. Many links come from ordinary code libraries. If there's no partition table, the flash may be encrypted.</p>
+<details open><summary>Read 01_explore.py first</summary><pre>"""Explore an ESP32 flash backup. It only reads the file; it runs nothing in it.
+
+Usage: python 01_explore.py backup/miner-backup.bin
+"""
+import hashlib
+import re
+import struct
+import sys
+
+TABLE = 0x8000          # where ESP32 partition tables normally live
+APP_DESC = 0x20         # an app describes itself this far into its partition
+APP_MAGIC = 0xABCD5432
+SHOW = 40               # most results to print for each kind of text
+
+KINDS = {(1, 0): "ota", (1, 1): "phy", (1, 2): "nvs", (1, 3): "coredump",
+         (1, 4): "nvs_keys", (1, 0x81): "fat", (1, 0x82): "spiffs",
+         (1, 0x83): "littlefs", (0, 0): "app", (0, 0x20): "app (test)"}
+
+BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+PATTERNS = {
+    "Links and mining servers": rb"(?:https?|wss?|mqtts?|stratum\+\w+)://[\x21-\x7e]+",
+    "Servers with a port": rb"(?&lt;![\w.-])(?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24}:\d{2,5}(?!\d)",
+    "Names with 'pool', 'miner' or 'stratum'":
+        rb"[\w.-]{0,40}(?:pool|miner|stratum)[\w.-]{0,40}",
+    "Possible bitcoin addresses":
+        rb"(?&lt;![A-Za-z0-9])(?:bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})(?![A-Za-z0-9])",
+}
+
+
+def text(raw):
+    """Readable text up to the first zero byte, with anything odd replaced."""
+    raw = raw.split(b"\0")[0]
+    return "".join(chr(b) if 32 &lt;= b &lt; 127 else "?" for b in raw)
+
+
+def partitions(flash):
+    """Read the partition table: 32 bytes for each entry."""
+    found = []
+    for at in range(TABLE, TABLE + 0xC00, 32):
+        entry = flash[at:at + 32]
+        if entry[:2] != b"\xaa\x50":
+            break
+        _, kind, sub, start, size, name, _ = struct.unpack("&lt;HBBII16sI", entry)
+        if kind == 0 and 0x10 &lt;= sub &lt;= 0x1F:
+            label = f"app (ota_{sub - 0x10})"
+        else:
+            label = KINDS.get((kind, sub), f"type {kind:#x}/{sub:#x}")
+        found.append((text(name), kind, label, start, size))
+    return found
+
+
+def is_address(found):
+    """Old-style bitcoin addresses end in a checksum, which rules out look-alikes."""
+    if found.startswith("bc1"):
+        return True
+    number = 0
+    for letter in found:
+        number = number * 58 + BASE58.index(letter)
+    if number &gt;= 1 &lt;&lt; 200:
+        return False
+    raw = number.to_bytes(25, "big")
+    check = hashlib.sha256(hashlib.sha256(raw[:21]).digest()).digest()[:4]
+    return raw[0] in (0, 5) and raw[21:] == check
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    try:
+        with open(sys.argv[1], "rb") as f:
+            flash = f.read()
+    except OSError as error:
+        sys.exit(f"Can't read the backup: {error}")
+
+    print(f"File:   {sys.argv[1]}")
+    print(f"Size:   {len(flash) / 1024 / 1024:g} MB")
+    print(f"SHA256: {hashlib.sha256(flash).hexdigest()}")
+
+    parts = partitions(flash)
+    print("\nPartitions")
+    if not parts:
+        print("  None found at 0x8000. The flash may be encrypted or blank, or")
+        print("  laid out differently.")
+    for name, _, label, start, size in parts:
+        print(f"  {name:&lt;16} {label:&lt;12} at {start:#08x}  {size // 1024:&gt;5} KB")
+
+    print("\nApps")
+    apps = 0
+    for name, kind, _, start, _ in parts:
+        info = flash[start + APP_DESC:start + APP_DESC + 144]
+        if kind != 0 or len(info) &lt; 144:
+            continue
+        apps += 1
+        if struct.unpack_from("&lt;I", info)[0] != APP_MAGIC:
+            print(f"  {name}: empty, or doesn't describe itself")
+            continue
+        print(f"  {name}: {text(info[48:80])}, version {text(info[16:48])}")
+        print(f"    built {text(info[96:112])} {text(info[80:96])}, ESP-IDF {text(info[112:144])}")
+    if not apps:
+        print("  None found")
+
+    for title, pattern in PATTERNS.items():
+        hits = {}
+        for match in re.finditer(pattern, flash, re.IGNORECASE if "pool" in title else 0):
+            hits.setdefault(match.group().decode("ascii"), match.start())
+        if "bitcoin" in title:
+            hits = {hit: at for hit, at in hits.items() if is_address(hit)}
+        print(f"\n{title}: {len(hits)}")
+        for hit, at in list(hits.items())[:SHOW]:
+            where = next((p[0] for p in parts if p[3] &lt;= at &lt; p[3] + p[4]), "?")
+            print(f"  {at:#08x} [{where}] {hit[:120]}")
+        if len(hits) &gt; SHOW:
+            print(f"  ...and {len(hits) - SHOW} more")
+
+
+if __name__ == "__main__":
+    main()</pre></details>
+<div class="shell"><pre>.venv/bin/python lessons/01-look-inside/01_explore.py backup/miner-backup.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Search the text yourself</h2>
+<p class="hint">Runs until you press Ctrl+C</p>
+<p>strings shows every readable piece of text, with its address in hex. Type /pool or /wallet and press Enter to search, n for the next match, and q to quit. Settings can include passwords, so take care when sharing this.</p>
+<div class="shell"><pre>strings -a -n 6 -t x backup/miner-backup.bin | less</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>You identified the board and copied its software without starting it. Keep:</p>
+<ul><li>backup/miner-backup.bin, private and read-only</li><li>backup/miner-backup.bin.sha256, its fingerprint</li><li>the explore report</li></ul>
+<p>Next, find out who the servers and wallet addresses belong to. Keep the board off your Wi-Fi until you know. Lesson 4 takes the backup apart in a safe lab. If you ever replace the software, lesson 2 puts the original back.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can identify an unknown board and copy its software without ever starting it.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="the chip waits in its built-in bootloader instead, so the miner and its hotspot stay off.">
+<legend>1. What does holding BOOT do as you plug the board in?</legend>
+<label><input type="radio" name="q1" value="0"> It wipes the seller's software</label>
+<label><input type="radio" name="q1" value="1"> It stops the software starting</label>
+<label><input type="radio" name="q1" value="2"> It speeds up the backup</label>
+</fieldset>
+<fieldset data-answer="0" data-why="a program does nothing until something runs it, and your Mac only reads the file.">
+<legend>2. Why can't reading the backup start the miner?</legend>
+<label><input type="radio" name="q2" value="0"> It's only data until run</label>
+<label><input type="radio" name="q2" value="1"> It's protected by a password</label>
+<label><input type="radio" name="q2" value="2"> It's missing its Wi-Fi settings</label>
+</fieldset>
+<fieldset data-answer="2" data-why="a backup can hold Wi-Fi passwords and wallet addresses, and this repo is public.">
+<legend>3. Why does git ignore the backup?</legend>
+<label><input type="radio" name="q3" value="0"> It changes every single day</label>
+<label><input type="radio" name="q3" value="1"> It can only be read</label>
+<label><input type="radio" name="q3" value="2"> It can hold private details</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html">Boot Mode Selection</a>, from the makers of the chip. Read "Manual Bootloader" first: it's what your finger does on BOOT.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>No new port appears:</strong> try another cable, then the board's other USB socket. Use one socket at a time, and hold BOOT as you plug in.</li><li><strong>"Failed to connect":</strong> the chip isn't waiting in its bootloader. Unplug it, hold BOOT, plug it in again and retry the step.</li><li><strong>"Port is busy" or "Resource busy":</strong> something else has the port open. Close any serial monitor, Arduino IDE or browser flashing page.</li><li><strong>The copy stops partway:</strong> no file was saved. Unplug, hold BOOT, plug in and start the copy again.</li><li><strong>"No matching distribution found for esptool":</strong> <code>python3</code> is older than 3.10. Run <code>brew install python</code>, open a new terminal and make <code>.venv</code> again.</li><li><strong>The miner's own screens appear:</strong> it started normally, and its <code>nmap-2.4g</code> setup hotspot is on. Don't join it. Unplug the board and plug it in again with BOOT held.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "How does an ESP32 decide whether to start its software or wait?"</div>
+<nav class="course"><span></span><a href="../../index.html">All lessons</a><a href="../../lessons/02-put-it-back/index.html">Next: Put the original software back</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

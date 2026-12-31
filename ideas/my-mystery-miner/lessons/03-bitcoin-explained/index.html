@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin, explained simply</title>
+<meta name="description" content="What bitcoin is and what your little miner is trying to do, told as a story about a shared notebook, with four small things to try.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 3 of 7</div>
+  <h1>Bitcoin, explained simply</h1>
+  <p class="lede">What bitcoin is and what your little miner is trying to do, told as a story about a shared notebook, with four small things to try.</p>
+  <div class="facts">
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li>a Mac with Python 3</li><li>about 15 minutes</li></ul>
+<p>You don't need the board, the other lessons, an account or any bitcoin.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/03-bitcoin-explained/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>A notebook that everyone shares</h2>
+<p>Imagine a class where nobody uses coins. Instead there's a notebook, and it says things like 'Ana gives Ben 2 stars'. To know how many stars Ben has, you read the notebook and add up.</p>
+<p>Bitcoin is that notebook. There are no coins anywhere, not even computer ones. There's only the list of who gave what to whom.</p>
+</section>
+<section class="step">
+<h2>Nobody is in charge of it</h2>
+<p>With normal money, a bank keeps the notebook and you trust the bank. With bitcoin, thousands of computers around the world each keep a full copy, and they all check every new line. If one person changes their own copy, it doesn't match the others, so everyone ignores it.</p>
+</section>
+<section class="step">
+<h2>Your letterbox and your key</h2>
+<p>Think of a letterbox in the street:</p>
+<ul><li>the address is on the front. Anyone can post stars in</li><li>the key opens it. Only the key can take stars out</li></ul>
+<p>A bitcoin address is the front of the box. The secret key is a huge number, and a wallet is an app that looks after it. The recovery phrase, often 12 or 24 words, can make all your keys again.</p>
+<p>So anyone who has those words can take everything, and no bank can undo it. That's why you never type a recovery phrase into a gadget or website you don't trust.</p>
+</section>
+<section class="step">
+<h2>Everything can have a fingerprint</h2>
+<p>Your fingerprint is small, but it points to you. Computers can make a fingerprint of any words or file. It's called a hash, and bitcoin uses a kind called SHA-256. Three rules make it useful:</p>
+<ul><li>the same words always give the same fingerprint</li><li>a tiny change gives a completely different one</li><li>you can't work backwards from the fingerprint to the words</li></ul>
+</section>
+<section class="step">
+<h2>Make a fingerprint of a word</h2>
+<p>This takes the fingerprint of 'hello'. You should see 64 letters and numbers starting 2cf24dba. Everyone in the world who tries it gets the same ones.</p>
+<div class="shell"><pre>printf 'hello' | shasum -a 256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Change one letter</h2>
+<p>Now it's 'hallo'. Only one letter changed, but the whole fingerprint should look different. You can't guess what it will be. You have to try it and see.</p>
+<div class="shell"><pre>printf 'hallo' | shasum -a 256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Pages joined in a chain</h2>
+<p>The notebook has pages, called blocks. At the top of each page is the fingerprint of the page before it. That joins the pages in order, like links in a chain, so the whole notebook is called the blockchain.</p>
+</section>
+<section class="step">
+<h2>Catch a cheat</h2>
+<p>The script prints itself, then makes a notebook with three pages. Then Ben cheats and changes page 1. You should see page 2 stop matching, which gives Ben away.</p>
+<details open><summary>Read 01_chain.py first</summary><pre>"""A tiny shared notebook. Each page holds the fingerprint of the page before."""
+import hashlib
+
+
+def fingerprint(page):
+    words = f"{page['before']} {page['says']}"
+    return hashlib.sha256(words.encode()).hexdigest()
+
+
+def check(notebook):
+    for number, page in enumerate(notebook, start=1):
+        if number == 1:
+            result = "first page"
+        elif page["before"] == fingerprint(notebook[number - 2]):
+            result = "matches the page before"
+        else:
+            result = "DOES NOT MATCH the page before. Someone cheated!"
+        print(f"  Page {number}: {page['says']:&lt;22} {result}")
+
+
+notebook = []
+before = "start"
+for says in ["Ana gives Ben 2 stars", "Ben gives Cal 1 star", "Cal gives Ana 1 star"]:
+    page = {"before": before, "says": says}
+    notebook.append(page)
+    before = fingerprint(page)
+
+print("The honest notebook")
+check(notebook)
+
+print("\nBen changes page 1")
+notebook[0]["says"] = "Ana gives Ben 9 stars"
+check(notebook)</pre></details>
+<div class="shell"><pre>python3 lessons/03-bitcoin-explained/01_chain.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Mining is a guessing game</h2>
+<p>Who gets to add the next page? Whoever wins a guessing game:</p>
+<ol><li>Take the new page and add any number to the bottom.</li><li>Make its fingerprint.</li><li>Does it start with enough zeros? You win, and you add the page.</li><li>If not, change the number and try again.</li></ol>
+<p>There's no clever way to do it. You just guess, very fast. Winning is hard, but checking a winner takes one try, so nobody can pretend.</p>
+</section>
+<section class="step">
+<h2>Mine a page yourself</h2>
+<p>Your Mac plays the game with 1 zero, then 2, and up to 5. It mines ten pages each time, because luck varies. Watch the average: each extra zero needs roughly 16 times more guesses. It should finish in under a minute, and it only pretends, so there's no bitcoin to win.</p>
+<details open><summary>Read 02_mine.py first</summary><pre>"""Play the mining game: guess numbers until the fingerprint starts with zeros."""
+import hashlib
+import time
+
+PAGES = 10      # luck varies a lot, so mine a few pages and take the average
+
+
+def mine(page, zeros):
+    """Return how many guesses it took to win, and the winning fingerprint."""
+    guess = 0
+    while True:
+        guess += 1
+        found = hashlib.sha256(f"{page}. Guess: {guess}".encode()).hexdigest()
+        if found.startswith("0" * zeros):
+            return guess, found
+
+
+total = 0
+start = time.time()
+for zeros in range(1, 6):
+    guesses = 0
+    for number in range(PAGES):
+        tries, found = mine(f"Game {zeros}, page {number}: Ana gives Ben 2 stars", zeros)
+        guesses += tries
+    total += guesses
+    print(f"zeros: {zeros}   average guesses: {guesses // PAGES:&gt;9,}   a winner: {found[:12]}...",
+          flush=True)
+
+speed = total / (time.time() - start)
+print(f"\nYour computer made about {speed:,.0f} guesses a second.")
+print("The real game needs about 19 zeros.")</pre></details>
+<div class="shell"><pre>python3 lessons/03-bitcoin-explained/02_mine.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Why make it hard on purpose?</h2>
+<p>Because it makes cheating expensive. To change an old page, Ben would have to win the game again for that page and every page after it, faster than everyone else in the world put together.</p>
+<p>The game adjusts itself. If more players join, it gets harder, so a new page still arrives about every 10 minutes. The cost is a lot of electricity, which is one of the main arguments against bitcoin.</p>
+</section>
+<section class="step">
+<h2>Why anyone bothers</h2>
+<p>The winner gets a prize: some brand new bitcoin, plus small fees from the people on that page. That's the only way new bitcoin is made.</p>
+<p>The prize started at 50 and halves about every four years. Since April 2024 it has been 3.125 for each page. It keeps shrinking, so there will never be more than 21 million bitcoin.</p>
+</section>
+<section class="step">
+<h2>What chance does your miner have?</h2>
+<p>Sellers say boards like yours make about 1 million guesses a second. That sounds like a lot. The script works out how long it would take, on average, to win one page.</p>
+<details open><summary>Read 03_odds.py first</summary><pre>"""How long would a small miner take to win one page of the real game?
+
+Usage: python3 03_odds.py [guesses a second]
+"""
+import sys
+
+# How hard the game was on 27 December 2026. It changes about every two weeks.
+# To update it, search for "bitcoin difficulty" and change this number.
+DIFFICULTY = 126.67e12
+GUESSES_TO_WIN = DIFFICULTY * 2**32     # on average
+YEAR = 365.25 * 24 * 60 * 60
+
+try:
+    speed = float(sys.argv[1]) if len(sys.argv) &gt; 1 else 1_000_000
+    if not 0 &lt; speed &lt; 1e30:
+        raise ValueError
+except ValueError:
+    sys.exit("Give the guesses a second as a number, such as 1000000")
+
+def rounded(number):
+    """Keep three figures, because the rest would only look exact."""
+    return f"{float(f'{number:.3g}'):,.0f}"
+
+
+years = GUESSES_TO_WIN / speed / YEAR
+everyone = GUESSES_TO_WIN / 600         # the whole world wins every 10 minutes
+
+print(f"Your miner:        {rounded(speed)} guesses a second")
+print(f"Everyone together: {rounded(everyone)} guesses a second")
+print(f"\nOn average, your miner would win once every {rounded(years)} years.")
+print("The universe is about 13,800,000,000 years old.")
+print(f"\nChance of winning in the next year: about 1 in {rounded(max(years, 1))}")</pre></details>
+<div class="shell"><pre>python3 lessons/03-bitcoin-explained/03_odds.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>So what is your gadget for?</h2>
+<p>If it runs what the seller says, it's a lottery ticket with a screen. It really plays the game, but the big players use warehouses full of machines built only for this game. A win isn't impossible, only so unlikely that you shouldn't expect one.</p>
+<p>If it did win, the prize would go to whichever address is saved inside it. That's why lesson 1 looks for bitcoin addresses in the backup: we want to know whose letterbox it is.</p>
+</section>
+<section class="step">
+<h2>Things to be careful about</h2>
+<ul><li>Payments can't be undone. If you send to the wrong address, it's gone.</li><li>It isn't secret. Anyone can read the whole notebook. It shows addresses instead of names, but people can often be worked out.</li><li>The price jumps up and down a lot.</li><li>Anyone who promises to double your bitcoin, or asks for your recovery phrase, is stealing.</li></ul>
+<p>This lesson explains how it works. It isn't advice to buy any.</p>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>You can now explain bitcoin to someone else:</p>
+<ul><li>it's a shared notebook with no one in charge</li><li>an address is a letterbox, and the secret key opens it</li><li>fingerprints join the pages, so cheating shows</li><li>miners guess numbers to add a page and win a prize</li><li>your board is a very unlucky lottery ticket</li></ul>
+<p>If one of those feels fuzzy, start again at its step with --from.</p>
+</section>
+<section class="step">
+<h2>Read a little more</h2>
+<p>This is the grown-up version, on one page. You'll recognise the words now: block chain, transactions, private keys and mining.</p>
+<p><a href="https://bitcoin.org/en/how-it-works">Open bitcoin.org/en/how-it-works</a></p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can explain bitcoin to someone else, and say why your board almost certainly won't win any.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="there are no coins, only the list of who gave what to whom.">
+<legend>1. What is a bitcoin?</legend>
+<label><input type="radio" name="q1" value="0"> A coin file on your computer</label>
+<label><input type="radio" name="q1" value="1"> An entry in a shared notebook</label>
+<label><input type="radio" name="q1" value="2"> A note from an online bank</label>
+</fieldset>
+<fieldset data-answer="2" data-why="each character of a fingerprint has 16 possible values, and only one of them is zero.">
+<legend>2. What does one more zero do to the guessing game?</legend>
+<label><input type="radio" name="q2" value="0"> About twice as many guesses</label>
+<label><input type="radio" name="q2" value="1"> About ten times more guesses</label>
+<label><input type="radio" name="q2" value="2"> About sixteen times more guesses</label>
+</fieldset>
+<fieldset data-answer="0" data-why="anyone with those words can take everything, and nobody can undo it.">
+<legend>3. Which of these must you never type into a gadget?</legend>
+<label><input type="radio" name="q3" value="0"> Your wallet's recovery phrase</label>
+<label><input type="radio" name="q3" value="1"> Your public bitcoin address</label>
+<label><input type="radio" name="q3" value="2"> Your mining pool's name</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://bitcoin.org/en/how-it-works">How does Bitcoin work?</a> on bitcoin.org. Read "Processing - mining" first.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>"python3: command not found":</strong> do the Python step of <a href="../01-look-inside/">lesson 1</a>.</li><li><strong>Mining takes too long:</strong> press Ctrl+C. The lesson carries on.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "Why can't Ben change an old page if he has a very fast computer?"</div>
+<nav class="course"><a href="../../lessons/02-put-it-back/index.html">Previous: Put the original software back</a><a href="../../index.html">All lessons</a><a href="../../lessons/04-safe-lab/index.html">Next: Investigate the backup in a safe lab</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

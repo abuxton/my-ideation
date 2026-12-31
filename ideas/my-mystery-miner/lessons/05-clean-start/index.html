@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start clean with software you can check</title>
+<meta name="description" content="Erase the board and install a fresh copy of NerdMiner, an open-source miner, then set it up safely to see how mining works.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 5 of 7</div>
+  <h1>Start clean with software you can check</h1>
+  <p class="lede">Erase the board and install a fresh copy of <a href="https://github.com/BitMaker-hub/NerdMiner_v2">NerdMiner</a>, an open-source miner, then set it up safely to see how mining works.</p>
+  <div class="facts">
+<p><strong>This erases the board and installs new third-party software.</strong> It isn't your backup and it isn't the NMMiner software the board came with. <a href="../02-put-it-back/">Lesson 2</a> puts the original back.</p>
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li>lesson 1 finished, with the backup and its fingerprint in <code>backup/</code>. The erase step won't run without them</li><li>the board, and a USB cable that carries data</li><li>a phone charger or battery pack</li><li>a phone or computer for a wallet app</li><li>a guest Wi-Fi network with 2.4 GHz</li><li>about 45 minutes</li></ul>
+<p><strong>Tested on hardware:</strong> not yet. The steps have been run with a stand-in for the board and the download. The real NerdMiner file hasn't been downloaded or tried on this board.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/05-clean-start/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>What changes</h2>
+<p>This wipes the seller's software and settings, and puts NerdMiner on instead. It isn't your backup, and it isn't the NMMiner software the board came with. We use NerdMiner because:</p>
+<ul><li>its source code is public, so anyone can read what it does</li><li>its makers publish a fingerprint for each download</li><li>it's free, with no licence</li></ul>
+<p>Prefer to stay with NMMiner? That's lesson 6. The board holds one at a time.</p>
+<p>Erasing removes NMMiner's licence from the board too. Lesson 2 brings it back, but only if your backup was made while the licence was working.</p>
+</section>
+<section class="step">
+<h2>What it will connect to</h2>
+<p>A miner has to go online to play. Once it's set up, expect it to talk to:</p>
+<ul><li>a mining pool: public-pool.io, unless you change it</li><li>websites for the bitcoin price and network figures</li><li>a clock server, to know the time</li></ul>
+<p>The pool sees your home's internet address, as any website does, and the bitcoin address you type in. Open source means the code can be checked. It doesn't promise that anyone checked all of it, so it still goes on a guest network.</p>
+</section>
+<section class="step">
+<h2>Check your backup is safe</h2>
+<p>You must see 'miner-backup.bin: OK'. If you don't, stop and do lesson 1 first. The step that erases the board checks this again, and won't run without it.</p>
+<div class="shell"><pre>shasum -a 256 -c backup/miner-backup.bin.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check esptool is still here</h2>
+<p>You should see v5.7.0. If you deleted .venv, do the Python and esptool steps of lesson 1 again.</p>
+<div class="shell"><pre>.venv/bin/esptool version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Download the software</h2>
+<p>This gets NerdMiner 1.8.3 for the version of this board with two USB sockets, straight from its makers' page on GitHub. It only saves a file: nothing runs.</p>
+<div class="shell"><pre>mkdir -p firmware &amp;&amp; curl --fail --location --output firmware/ESP32_2432S028_2USB_factory.bin https://github.com/BitMaker-hub/NerdMiner_v2/releases/download/nerdminer-release-V1.8.3/ESP32_2432S028_2USB_factory.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check its fingerprint</h2>
+<p>This compares the download with the fingerprint saved in this lesson. You should see 'OK'. If it says FAILED, delete the file and don't use it.</p>
+<div class="shell"><pre>cat lessons/05-clean-start/nerdminer.sha256 &amp;&amp; shasum -a 256 -c lessons/05-clean-start/nerdminer.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Compare it with the makers' page</h2>
+<p>Don't just trust this lesson. On the page, open Assets, choose to show them all, and find ESP32_2432S028_2USB_factory.bin. The sha256 beside it should match the one you just saw. It starts ddc39f81 and ends 435688b.</p>
+<p><a href="https://github.com/BitMaker-hub/NerdMiner_v2/releases/tag/nerdminer-release-V1.8.3">Open github.com/BitMaker-hub/NerdMiner_v2/releases/tag/nerdminer-release-V1.8.3</a></p>
+</section>
+<section class="step">
+<h2>Look inside it before you install it</h2>
+<p>This is lesson 1's explore script, on the new file. You should see a list of partitions and at least one app. Read the servers too: do they match what a miner needs?</p>
+<div class="shell"><pre>.venv/bin/python lessons/01-look-inside/01_explore.py firmware/ESP32_2432S028_2USB_factory.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Plug the board in with BOOT held down</h2>
+<p class="hint">You do this by hand</p>
+<p>Unplug any other ESP32 or Arduino boards, so you can't erase the wrong one.</p>
+<ol><li>Hold BOOT, the lower of the two small buttons.</li><li>Plug in one USB cable.</li><li>Count to two, then let go.</li></ol>
+</section>
+<section class="step">
+<h2>List the USB serial ports</h2>
+<p>Find the one with VID:PID=1A86:7523. Its name starts with /dev/cu.</p>
+<div class="shell"><pre>.venv/bin/python -m serial.tools.list_ports -v</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Which port is it?</h2>
+<p>Type its name. If one is offered below, check it's the same.</p>
+<div class="note">The commands on this page use <code>&lt;PORT&gt;</code>. Swap in your own answer when you type them.</div>
+</section>
+<section class="step">
+<h2>Check it's the right board</h2>
+<p>You should see an ESP32, and the same MAC address as in lesson 1.</p>
+<div class="shell"><pre>.venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' flash-id</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>ERASE the board and install NerdMiner</h2>
+<p>This is the step that writes. It wipes everything on the board, including the seller's settings, then installs the new software. It checks your backup and the download first, and stops if either is missing or has changed.</p>
+<p>It takes a few minutes. Leave the cable alone until it finishes. You should see 'Hash of data verified'. If it's interrupted, plug in with BOOT held and run it again.</p>
+<div class="shell"><pre>shasum -a 256 -c backup/miner-backup.bin.sha256 &amp;&amp; shasum -a 256 -c lessons/05-clean-start/nerdminer.sha256 &amp;&amp; .venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' write-flash --erase-all 0 firmware/ESP32_2432S028_2USB_factory.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check the board matches the download</h2>
+<p>Do this before the software starts. Look for a message that verification was successful.</p>
+<div class="shell"><pre>.venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' verify-flash 0 firmware/ESP32_2432S028_2USB_factory.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Unplug the board</h2>
+<p class="hint">You do this by hand</p>
+<p>NerdMiner is installed, but it hasn't started. Leave it unplugged while you get an address ready.</p>
+</section>
+<section class="step">
+<h2>Do you need a wallet?</h2>
+<p>NerdMiner won't start mining without a bitcoin address: the letterbox from lesson 3, where a prize would go. You don't need an account, a username or any bitcoin. A free wallet app makes an address for you. Use one where you hold the keys:</p>
+<ul><li>BlueWallet, on a phone</li><li>Sparrow, on a computer</li><li>the Blockstream app, which used to be called Green, on either</li></ul>
+<p>Winning is so unlikely that this is for learning, not earning.</p>
+</section>
+<section class="step">
+<h2>Make a wallet, safely</h2>
+<p class="hint">You do this by hand</p>
+<p>Do this on your phone or Mac, never on the board.</p>
+<ol><li>Get the app from a link on its maker's own website. Fake wallet apps exist.</li><li>Make a new wallet, just for this. Don't reuse one that holds money.</li><li>Write the recovery phrase on paper. Don't photograph it, type it anywhere else or put it in a chat, this one included.</li><li>Tap Receive and copy the address. It usually starts with bc1.</li></ol>
+</section>
+<section class="step">
+<h2>The one rule that matters</h2>
+<p>Two things come out of a wallet, and they are not alike:</p>
+<ul><li>the address is public. It's the ONLY thing the miner needs</li><li>the recovery phrase and private keys are secret. They are the money</li></ul>
+<p>Nothing about mining needs the secret ones. If a miner, website, app or helpful stranger asks for them, it's a scam. This lesson never asks for either: you'll type the address into the miner's own page, not here.</p>
+</section>
+<section class="step">
+<h2>Get a guest network ready</h2>
+<p class="hint">You do this by hand</p>
+<p>Most routers can make a guest Wi-Fi network, which keeps visitors away from your other devices.</p>
+<ol><li>Turn it on in your router's app or settings.</li><li>Give it a password you don't use anywhere else, because the miner will store it.</li><li>Make sure it offers 2.4 GHz. This board can't use 5 GHz.</li></ol>
+<p>No guest network? Read the rest, but don't put the miner on your main one.</p>
+</section>
+<section class="step">
+<h2>Start it and join its hotspot</h2>
+<p class="hint">You do this by hand</p>
+<ol><li>Plug the board into a phone charger or battery pack, without touching BOOT.</li><li>Wait for NerdMiner's setup screen.</li><li>On your phone, join the Wi-Fi network NerdMinerAP. The password is MineYourCoins.</li><li>A setup page should open. If not, visit <a href="http://192.168.4.1">http://192.168.4.1</a></li></ol>
+<p>This hotspot is fine to join because you chose this software and checked it. If you see nmap-2.4g instead, the old software is still there, so stop.</p>
+</section>
+<section class="step">
+<h2>Fill in the setup page</h2>
+<p class="hint">You do this by hand</p>
+<p>Type in:</p>
+<ul><li>your guest network's name and password</li><li>your bitcoin address, the public one</li></ul>
+<p>Leave the pool as public-pool.io and its port as they are. If the page asks for a password for the pool, leave it as x.<br>
+Check the first and last six characters of the address against your wallet, then save. The board restarts and joins the guest network.</p>
+</section>
+<section class="step">
+<h2>What to watch</h2>
+<p>The screen turns lesson 3 into numbers:</p>
+<ul><li>hashrate: guesses each second</li><li>shares: near misses, sent to the pool to prove it's trying</li><li>best difficulty: its luckiest guess so far</li><li>valid blocks: pages won. Expect this to stay at 0</li></ul>
+<p>You can type your address into the pool's website to see your miner there. So can anyone who knows the address, which is another reason to use a new one.</p>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>The board now runs software you chose, checked and set up. To finish:</p>
+<ul><li>unplug it to stop it</li><li>keep your backup. Lesson 2 puts NMMiner back, licence included</li><li>before giving the board away, erase it, because it stores your guest Wi-Fi password. This lesson's README shows how</li></ul>
+<p>Keep the recovery phrase on paper only.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>Your board runs open-source software that you chose, checked and set up yourself.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="the address is where a prize would go. The other two are the money itself.">
+<legend>1. What does the miner need from your wallet?</legend>
+<label><input type="radio" name="q1" value="0"> The recovery phrase only</label>
+<label><input type="radio" name="q1" value="1"> The public address only</label>
+<label><input type="radio" name="q1" value="2"> The private key only</label>
+</fieldset>
+<fieldset data-answer="2" data-why="it&#x27;s the same file its makers published. Whether that file is any good is another question.">
+<legend>2. What does a matching fingerprint prove about the download?</legend>
+<label><input type="radio" name="q2" value="0"> The code has no faults</label>
+<label><input type="radio" name="q2" value="1"> The board will run it</label>
+<label><input type="radio" name="q2" value="2"> The file is as published</label>
+</fieldset>
+<fieldset data-answer="0" data-why="open source can be checked, but that doesn&#x27;t promise anyone checked all of it.">
+<legend>3. Why put the miner on a guest network?</legend>
+<label><input type="radio" name="q3" value="0"> It separates the miner from your devices</label>
+<label><input type="radio" name="q3" value="1"> It makes the miner guess much faster</label>
+<label><input type="radio" name="q3" value="2"> It hides your address from the pool</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://bitcoin.org/en/secure-your-wallet">Securing your wallet</a> on bitcoin.org. Read "Backup your wallet" first.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>The backup check fails:</strong> do <a href="../01-look-inside/">lesson 1</a> first. If you have a backup but no fingerprint file, <a href="../02-put-it-back/README.md#if-something-goes-wrong">lesson 2's README</a> shows how to make one.</li><li><strong>The download's fingerprint says FAILED:</strong> delete the <code>firmware</code> folder and download it again. If it still fails, don't install it.</li><li><strong>"Failed to connect":</strong> unplug, hold BOOT, plug in again and retry the step.</li><li><strong>The screen is blank, or its colours or direction are wrong:</strong> boards that look the same can have different screens. The other version of the file is <code>ESP32-2432S028R_factory.bin</code>, on the same page. Its fingerprint is <code>e7aece42f24ad7fd4146b94eeb28d04de7ce27f0c45e19be1bf38ad39ce0582c</code>.</li><li><strong>It never joins the Wi-Fi:</strong> check the network offers 2.4 GHz, and the name and password are exact. Capitals matter.</li><li><strong>You want the original back:</strong> do lesson 2.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "What could someone do with my public address, and what couldn't they do?"</div>
+<nav class="course"><a href="../../lessons/04-safe-lab/index.html">Previous: Investigate the backup in a safe lab</a><a href="../../index.html">All lessons</a><a href="../../lessons/06-nmminer/index.html">Next: Set up NMMiner with your eyes open</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

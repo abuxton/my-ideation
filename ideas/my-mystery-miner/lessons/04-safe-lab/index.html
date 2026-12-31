@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigate the backup in a safe lab</title>
+<meta name="description" content="Take the backup from lesson 1 apart inside a locked-down container, to find out what the software is, what it has saved and who it talks to. Nothing from the backup is ever run.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 4 of 7</div>
+  <h1>Investigate the backup in a safe lab</h1>
+  <p class="lede">Take the backup from <a href="../01-look-inside/">lesson 1</a> apart inside a locked-down container, to find out what the software is, what it has saved and who it talks to. Nothing from the backup is ever run.</p>
+  <div class="facts">
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li><code>backup/miner-backup.bin</code> and its fingerprint file, from lesson 1</li><li>Docker: <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Docker Desktop</a> is the simplest on a Mac</li><li>about 1 GB of free space</li><li>about 30 minutes</li></ul>
+<p>You don't need the board.</p>
+<p><strong>Tested:</strong> on Linux with a made-up backup, not on a Mac or with a real one. The build of <code>binwalk</code>, <code>xxd</code> and <code>less</code> from Debian, and the steps that use them, couldn't be tested there.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/04-safe-lab/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>Why use a lab?</h2>
+<p>The backup is only data, and reading data is mostly safe. But tools that pick apart strange files can have bugs, and a nasty file can be made to use them. So we do it in a container: a small, separate Linux system that can be thrown away.</p>
+<p>A container isn't a perfect wall, but this one has very little to attack:</p>
+<ul><li>no network</li><li>your backup and these lessons, both read-only</li><li>one small folder to write in, which vanishes at the end</li><li>nothing in that folder can be run</li></ul>
+</section>
+<section class="step">
+<h2>What's in the toolbox</h2>
+<p>Each tool answers one question:</p>
+<ul><li>02_split.py: what parts is the backup made of?</li><li>esptool: what is this program, and is it complete?</li><li>03_settings.py: what has it saved?</li><li>04_files.py: what files does it carry?</li><li>strings and grep: what words are inside?</li><li>binwalk and file: is anything else hidden in there?</li><li>xxd: what do the raw bytes look like?</li></ul>
+<p>The numbered ones are short scripts in this lesson, so you can read them.</p>
+</section>
+<section class="step">
+<h2>Check Docker is running</h2>
+<p>Docker runs containers. You should see a version for the client and one for the server. If there's no server, open Docker Desktop and try again. If there's no docker at all, this lesson's README says how to get it.</p>
+<div class="shell"><pre>docker version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check the backup is here and unchanged</h2>
+<p>You should see 'miner-backup.bin: OK'. If there's no backup, do lesson 1 first.</p>
+<div class="shell"><pre>shasum -a 256 -c backup/miner-backup.bin.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Build the lab</h2>
+<p>This prints the recipe, then downloads Linux, Python and the tools. It's the only step that uses the internet, and it can't see your backup. It takes a few minutes the first time.</p>
+<div class="shell"><pre>cat lessons/04-safe-lab/Dockerfile; docker build --tag miner-lab lessons/04-safe-lab</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Start the lab</h2>
+<p>The script prints itself first. Read the list of options: each one takes something away from the lab. It replaces any lab that's already running.</p>
+<details open><summary>Read 01_start.sh first</summary><pre>#!/usr/bin/env bash
+# Start the lab with everything it doesn't need switched off.
+# Run it from the my-mystery-miner folder.
+set -eu
+
+[ -f backup/miner-backup.bin ] || { echo "No backup yet. Do lesson 1 first." &gt;&amp;2; exit 1; }
+
+# Throw away an old lab, if there is one.
+docker rm -f miner-lab &gt;/dev/null 2&gt;&amp;1 || true
+
+options=(
+  --name miner-lab
+  --network none                        # no internet, and no home network
+  --read-only                           # its own files can't be changed
+  --user 1000:1000                      # not the administrator
+  --cap-drop ALL                        # no special powers
+  --security-opt no-new-privileges      # and no way to gain any
+  --memory 1g --pids-limit 100          # can't hog your Mac
+  # The one folder it can write to. It's in memory, and nothing in it can be run.
+  --tmpfs "/work:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000"
+  # The two folders it can see, both read-only.
+  --mount "type=bind,source=$PWD/backup,target=/backup,readonly"
+  --mount "type=bind,source=$PWD/lessons,target=/lessons,readonly"
+)
+docker run --detach --init "${options[@]}" miner-lab &gt;/dev/null
+echo "The lab is running."</pre></details>
+<div class="shell"><pre>bash lessons/04-safe-lab/01_start.sh</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Prove it can't reach the internet</h2>
+<p>This tries to connect to a website from inside. It's meant to fail: you should see 'No network. Good.'</p>
+<div class="shell"><pre>docker exec miner-lab sh -c 'python -c "import socket; socket.create_connection((\"example.com\", 443), 5)" 2&gt;/dev/null &amp;&amp; echo "It got out! Stop here." || echo "No network. Good."'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Prove it can't change your backup</h2>
+<p>This tries to add to the backup from inside. It's meant to fail too: you should see an error, then 'Backup is safe. Good.' The last line shows how the folder is attached: ro means read-only.</p>
+<div class="shell"><pre>docker exec miner-lab sh -c '(echo oops &gt;&gt; /backup/miner-backup.bin) &amp;&amp; echo "It wrote to it! Stop here." || echo "Backup is safe. Good."; grep -o " /backup .* ro" /proc/mounts'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Split the backup into parts</h2>
+<p>You should see one line for each part, named after where it starts. From here on, you work on these copies inside the lab.</p>
+<div class="shell"><pre>cat lessons/04-safe-lab/02_split.py; echo '--- running in the lab ---'; docker exec miner-lab python /lessons/04-safe-lab/02_split.py /backup/miner-backup.bin /work/parts</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Look at the programs</h2>
+<p>esptool reads each app's label: its name, version and build date. Look for:</p>
+<ul><li>a project name like NMMiner</li><li>version v2.0.04, which is what the screen shows</li><li>'valid' beside the checksum and hash, which means it's complete</li></ul>
+<p>Valid doesn't mean trustworthy. An empty part gives an error, and that's fine.</p>
+<div class="shell"><pre>docker exec miner-lab sh -c 'for part in /work/parts/*app*.bin /work/parts/*ota_*.bin /work/parts/*factory*.bin; do [ -f "$part" ] &amp;&amp; echo "== $part" &amp;&amp; esptool image-info "$part"; done; true'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Read the saved settings</h2>
+<p>The nvs part is the board's memory of its settings. Look for:</p>
+<ul><li>a pool: the server it mines with</li><li>a wallet or user: who gets paid</li><li>an ssid: a Wi-Fi network it has been told about</li></ul>
+<p>Passwords are hidden. If you never set the board up, anything here came from the maker or seller.</p>
+<div class="shell"><pre>cat lessons/04-safe-lab/03_settings.py; echo '--- running in the lab ---'; docker exec miner-lab sh -c 'for part in /work/parts/*nvs*.bin; do echo "== $part"; python /lessons/04-safe-lab/03_settings.py "$part"; done'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Copy out its files</h2>
+<p>NMMiner's notes mention a small filesystem called LittleFS, in a part named www or spiffs. It probably holds the setup web page. If neither part is LittleFS, the script says so.</p>
+<div class="shell"><pre>cat lessons/04-safe-lab/04_files.py; echo '--- running in the lab ---'; docker exec miner-lab sh -c 'for part in /work/parts/*www*.bin /work/parts/*spiffs*.bin; do [ -f "$part" ] &amp;&amp; echo "== $part" &amp;&amp; python /lessons/04-safe-lab/04_files.py "$part" /work/files; done; true'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Find servers and wallets</h2>
+<p>This is lesson 1's explore script, run in the lab. For each server, ask: does a miner need this? Mining pools, clocks, prices and updates make sense. Anything else is worth a closer look.</p>
+<div class="shell"><pre>docker exec miner-lab python /lessons/01-look-inside/01_explore.py /backup/miner-backup.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Search for words about Wi-Fi and passwords</h2>
+<p>strings pulls out readable text, and grep keeps the lines you ask for. Look for the setup hotspot's name, nmap-2.4g. This search doesn't hide passwords, so check before sharing it. Change the words and try your own.</p>
+<div class="shell"><pre>docker exec miner-lab sh -c 'strings -a -n 6 /backup/miner-backup.bin | grep -iE "nmap|ssid|passw|wallet|update|licen" | sort -u | head -n 60'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Look for anything hidden</h2>
+<p>binwalk looks for files packed inside other files, such as images and archives. Expect lots of false alarms: it's guessing from a few bytes. We only list what it finds, and never unpack it.</p>
+<div class="shell"><pre>docker exec miner-lab binwalk /backup/miner-backup.bin | head -n 60</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>See the raw bytes</h2>
+<p class="hint">Runs until you press Ctrl+C</p>
+<p>xxd shows the partition table as it really is. The left side is the address, the middle is the bytes and the right side is the same bytes as text. Each entry starts with aa50. Can you spot the names?</p>
+<div class="shell"><pre>docker exec -it miner-lab sh -c 'xxd -s 0x8000 -l 512 /backup/miner-backup.bin | less'</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Explore on your own (type exit to leave)</h2>
+<p>This opens a command line inside the lab. Your parts are in /work/parts and the files in /work/files. Try 'ls -R /work' or 'file /work/files/*'. You can't break anything that matters.</p>
+<div class="shell"><pre>docker exec -it miner-lab bash</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Throw the lab away</h2>
+<p>This stops the lab and deletes everything it made. Your backup stays. To come back later, start again at the 'Start the lab' step.</p>
+<div class="shell"><pre>docker rm -f miner-lab</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>You took unknown software apart without running it. Write down:</p>
+<ul><li>its name, version and build date</li><li>the servers it knows</li><li>any wallet address that isn't yours</li><li>anything you can't explain</li></ul>
+<p>'I found nothing bad' isn't the same as 'it's safe', because reading text can't show everything a program does. Keep the board off your Wi-Fi. To delete the tools too, run 'docker rmi miner-lab'.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can take unknown software apart without running it, in a lab you've tested yourself.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="2" data-why="that step is meant to fail. It proves the wall is there.">
+<legend>1. The lab fails to reach a website. What does that show?</legend>
+<label><input type="radio" name="q1" value="0"> Docker needs to be restarted</label>
+<label><input type="radio" name="q1" value="1"> The backup has been damaged</label>
+<label><input type="radio" name="q1" value="2"> The lab has no network</label>
+</fieldset>
+<fieldset data-answer="0" data-why="the hash shows that nothing is missing or damaged. It says nothing about what the program does.">
+<legend>2. esptool says a program's hash is valid. What does that mean?</legend>
+<label><input type="radio" name="q2" value="0"> The program is complete</label>
+<label><input type="radio" name="q2" value="1"> The program is trustworthy</label>
+<label><input type="radio" name="q2" value="2"> The program is open-source</label>
+</fieldset>
+<fieldset data-answer="1" data-why="reading text can&#x27;t show everything a program does, and the lab never ran it.">
+<legend>3. You found nothing bad. Can you call the software safe?</legend>
+<label><input type="radio" name="q3" value="0"> Yes, every part was read</label>
+<label><input type="radio" name="q3" value="1"> No, reading can't show everything</label>
+<label><input type="radio" name="q3" value="2"> Yes, the lab tested it</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://docs.docker.com/engine/security/">Docker Engine security</a>. Read "Linux kernel capabilities" first: it explains the powers that <code>--cap-drop ALL</code> takes away.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>"Cannot connect to the Docker daemon":</strong> Docker isn't running. Open Docker Desktop, wait for it to start and try again.</li><li><strong>"No backup yet":</strong> do lesson 1 first, and run this lesson from the <code>my-mystery-miner</code> folder.</li><li><strong>The fingerprint file is missing:</strong> <a href="../02-put-it-back/README.md#if-something-goes-wrong">lesson 2's README</a> shows how to make one.</li><li><strong>"No such container: miner-lab":</strong> the lab isn't running. Do the "Start the lab" step again, then "Split the backup".</li><li><strong>"bind source path does not exist":</strong> Docker can't see this folder. In Docker Desktop, look under Settings, Resources, File sharing.</li><li><strong>"No partition table":</strong> the flash may be encrypted. Then only the bootloader's own text is readable, and this lesson can't go further.</li><li><strong>"This isn't a LittleFS partition":</strong> it may be SPIFFS, an older kind. <code>strings</code> will still show most of its text.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "Which wall in 01_start.sh would I miss most if it wasn't there?"</div>
+<nav class="course"><a href="../../lessons/03-bitcoin-explained/index.html">Previous: Bitcoin, explained simply</a><a href="../../index.html">All lessons</a><a href="../../lessons/05-clean-start/index.html">Next: Start clean with software you can check</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>
