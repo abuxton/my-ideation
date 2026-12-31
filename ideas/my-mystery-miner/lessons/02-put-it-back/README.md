@@ -4,6 +4,8 @@ Overwrite the board with the backup you made in [lesson 1](../01-look-inside/REA
 
 **This erases everything on the board now, and it brings the seller's untrusted software back.** Save your own code first. Afterwards, the [rules](../../README.md#rules-until-we-know-more) apply again.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - lesson 1 finished, with `backup/miner-backup.bin` and `backup/miner-backup.bin.sha256`
@@ -19,8 +21,6 @@ Overwrite the board with the backup you made in [lesson 1](../01-look-inside/REA
 ./lessons/02-put-it-back/teach.sh --dry-run   # read it all, run nothing
 ./lessons/02-put-it-back/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## The short version
 

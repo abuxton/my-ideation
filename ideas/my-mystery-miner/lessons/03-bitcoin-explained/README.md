@@ -2,6 +2,8 @@
 
 What bitcoin is and what your little miner is trying to do, told as a story about a shared notebook, with four small things to try.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - a Mac with Python 3
@@ -16,8 +18,6 @@ You don't need the board, the other lessons, an account or any bitcoin.
 ./lessons/03-bitcoin-explained/teach.sh --dry-run   # read it all, run nothing
 ./lessons/03-bitcoin-explained/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## Scripts
 

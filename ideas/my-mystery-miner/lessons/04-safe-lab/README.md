@@ -2,6 +2,8 @@
 
 Take the backup from [lesson 1](../01-look-inside/README.md) apart inside a locked-down container, to find out what the software is, what it has saved and who it talks to. Nothing from the backup is ever run.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - `backup/miner-backup.bin` and its fingerprint file, from lesson 1
@@ -20,8 +22,6 @@ You don't need the board.
 ./lessons/04-safe-lab/teach.sh --dry-run   # read it all, run nothing
 ./lessons/04-safe-lab/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## What keeps it safe
 

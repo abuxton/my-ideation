@@ -2,6 +2,8 @@
 
 What every socket and button on the board is for, and a simulated ESP32 and screen to try them on.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - the board to look at, unplugged
@@ -21,7 +23,7 @@ What every socket and button on the board is for, and a simulated ESP32 and scre
 ./lessons/07-ports-and-simulator/teach.sh             # step by step
 ```
 
-Run these from the `my-mystery-miner` folder. Just want the simulator? Start at the "Start Velxio" step: `--list` shows its number, and `--from` takes you there.
+Just want the simulator? Start at the "Start Velxio" step: `--list` shows its number, and `--from` takes you there.
 
 ## The ports
 

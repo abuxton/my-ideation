@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour the ports, then try them on a simulated board</title>
+<meta name="description" content="What every socket and button on the board is for, and a simulated ESP32 and screen to try them on.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 7 of 7</div>
+  <h1>Tour the ports, then try them on a simulated board</h1>
+  <p class="lede">What every socket and button on the board is for, and a simulated ESP32 and screen to try them on.</p>
+  <div class="facts">
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li>the board to look at, unplugged</li><li>for the simulator: Docker, set up in <a href="../04-safe-lab/">lesson 4</a>, about 7 GB of free disk space and a 1.5 GB download</li><li>Python 3</li><li>about 40 minutes</li></ul>
+<p><strong>Tested:</strong> the simulator, all seven stops and the start script ran on Linux. Nothing here has been run on a Mac yet, and the ports haven't been tested on the real board. The labels come from photos of it. The pin details come from other people's notes on this model.</p>
+<p><a href="simulator.png"><img src="simulator.png" alt="The simulated board at stop 6: the screen says IO35 reads 4095 after the knob is turned"></a></p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/07-ports-and-simulator/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>Get the board ready to look at</h2>
+<p class="hint">You do this by hand</p>
+<ol><li>Unplug everything from it.</li><li>Turn it over, so the screen faces down.</li><li>Turn it so the two USB sockets are at the bottom.</li></ol>
+<p>You should see a silver box marked ESP-32S at the top. All the directions in this tour use this view.</p>
+</section>
+<section class="step">
+<h2>What's a port?</h2>
+<p>A port is a place where the board can talk to something else. Behind most of them is a pin on the main chip, with a name like IO22. The IO stands for input and output.</p>
+<p>A pin can do two simple jobs:</p>
+<ul><li>output: switch between 0 and 3.3 volts, to turn something on</li><li>input: notice whether it's being given 0 or 3.3 volts</li></ul>
+<p>Everything else, such as pictures and sound, is those two jobs done very quickly.</p>
+</section>
+<section class="step">
+<h2>Bottom right: two USB sockets</h2>
+<p>USB1 is the bigger, rounder one (USB-C). USB2 is micro-USB.</p>
+<ul><li>What they do: give the board power, and let your Mac talk to it.</li><li>How: both go to the chip marked CH340C, just above them. It turns USB into the simple serial signals that the ESP32 understands.</li><li>Good to know: use one at a time. A USB-C to USB-C cable may not power this kind of board, so use a USB-A to USB-C cable or adapter if nothing happens.</li></ul>
+</section>
+<section class="step">
+<h2>Bottom left: P5, power and serial</h2>
+<p>P5 has four pins: VIN, TX, RX and GND.</p>
+<ul><li>VIN takes 5 volts in, instead of USB.</li><li>GND is ground, the return path that every circuit needs.</li><li>TX is the board talking. RX is the board listening.</li><li>What it could do: talk to another board, or show you what the software says as it starts.</li><li>Watch out: TX and RX share their wires with USB. Never power VIN and USB at the same time.</li></ul>
+</section>
+<section class="step">
+<h2>Left edge: a socket for a speaker</h2>
+<p>Its label starts SPEA, and the case hides the rest. This small two-pin socket drives a little speaker, through an amplifier chip.</p>
+<ul><li>Its pin is IO26, which can make a real changing voltage, not just on and off.</li><li>What it could do: beeps, alarms and rough music.</li><li>Watch out: neither pin is ground, so only connect a bare speaker. Don't connect headphones, or another amplifier.</li></ul>
+</section>
+<section class="step">
+<h2>Top left: RST and BOOT</h2>
+<p>These are the two small buttons.</p>
+<ul><li>RST, the upper one, restarts the chip. It wipes nothing.</li><li>BOOT, the lower one, is on IO0. Hold it while the board gets power and the chip waits for new software. You used that in lesson 1.</li><li>What it could do: once a program is running, BOOT is an ordinary button that your own program can read.</li></ul>
+</section>
+<section class="step">
+<h2>Top right: the connector with IO35, IO22 and IO21</h2>
+<p>This is the upper of two four-pin sockets on the right edge. Its labels say GND, IO35, IO22 and IO21.</p>
+<ul><li>IO35 can only listen. It's good for reading a knob or a sensor.</li><li>IO22 is free to use, in or out.</li><li>IO21 also controls the lamp behind the screen, so it isn't really free.</li><li>Watch out: there's no power pin here, so a sensor has to get its 3.3 volts from CN1.</li></ul>
+</section>
+<section class="step">
+<h2>Below it: CN1, the most useful one</h2>
+<p>Its labels say GND, IO22, IO27 and 3.3V. It has everything a small gadget needs: power, ground and two pins.</p>
+<ul><li>What it could do: connect I2C sensors, which share two wires. That covers thermometers, clocks, small displays and some RFID readers.</li><li>IO22 here is the same pin as on the socket above, so don't use it for two things.</li><li>On some boards like this, people report that IO22 isn't connected on CN1. Test before you blame your code.</li></ul>
+</section>
+<section class="step">
+<h2>Right edge: the memory card slot</h2>
+<p>The large metal box marked TF takes a microSD card.</p>
+<ul><li>It uses IO18, IO19, IO23 and IO5.</li><li>What it could do: hold pictures, sounds, logs or settings.</li><li>Watch out: use a blank card. If software you don't trust is on the board, don't put that card in your Mac afterwards without care.</li></ul>
+</section>
+<section class="step">
+<h2>Things you can see that aren't sockets</h2>
+<ul><li>LED1, the white square near CN1, is a red, green and blue light on IO4, IO16 and IO17. It works backwards: 0 is on.</li><li>The gold socket on the silver box is for an outside aerial. The wavy pattern above it is the aerial it uses now.</li><li>U4 is an empty space for a chip that wasn't fitted. We don't know which.</li><li>S1, S3 and S5 are bare test pads. We don't know what they connect to, so leave them alone.</li><li>On the front, a tiny part beside the screen senses light, on IO34.</li><li>The screen is touched as well as seen. That part uses five more pins: IO25, IO32, IO33, IO36 and IO39.</li></ul>
+</section>
+<section class="step">
+<h2>The rules for plugging things in</h2>
+<ol><li>Unplug the power before you connect or move anything.</li><li>Never put 5 volts on an IO pin. They're made for 3.3 volts, and 5 can kill the chip.</li><li>Read the label for every pin. The sockets look alike, but their pins are in different orders.</li><li>Don't connect a bare battery. There's no charger on this board.</li><li>A pin can light a small LED through a resistor. It can't run a motor.</li><li>While the seller's software is on the board, don't connect it to anything you care about.</li></ol>
+</section>
+<section class="step">
+<h2>Why simulate it?</h2>
+<p>You can't break a simulated board, and it can't join your Wi-Fi. If you wire something wrongly, you click undo.</p>
+<p>Velxio is free, open-source software that runs in a container and shows up in your browser. It runs a real copy of MicroPython on an imitation ESP32 chip. You used the same simulator, for the Pico, in your advent calendar lessons. The Pico runs inside a web page. The ESP32 needs a helper program, which is why this one needs Docker.</p>
+<p>We only run our own program in it. The seller's software stays in the safe lab from lesson 4.</p>
+</section>
+<section class="step">
+<h2>Check Docker is running</h2>
+<p>You should see a version for the client and one for the server. If there's no server, open Docker Desktop and try again. If there's no docker at all, lesson 4's README says how to get it.</p>
+<div class="shell"><pre>docker version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Start Velxio</h2>
+<p>The script prints itself first. Read the options: only your own computer can open it, and it can't look up internet addresses. The first time, it downloads about 1.5 GB and uses about 7 GB of disk. You should see 'Velxio is ready'.</p>
+<details open><summary>Read 03_start.sh first</summary><pre>#!/usr/bin/env bash
+# Start Velxio, the open-source simulator, for this computer only.
+set -eu
+
+# The exact copy we tested, from its author's Docker Hub page.
+image=davidmonterocrespo/velxio:master@sha256:bd5cdb147123dffc82bbd6cc0c7598de3fc01615054a967ecf93a48c3d2bc1e9
+
+# Throw away an old one, if there is one.
+docker rm -f velxio &gt;/dev/null 2&gt;&amp;1 || true
+
+options=(
+  --name velxio
+  --publish 127.0.0.1:3080:80           # only this computer can open it
+  --dns 127.0.0.1                       # it can't look up internet addresses
+  --env VELXIO_NEWS=off                 # and doesn't try to fetch its news
+  --security-opt no-new-privileges      # can't gain extra powers
+  --memory 3g --pids-limit 500          # can't hog your Mac
+)
+docker run --detach "${options[@]}" "$image" &gt;/dev/null
+
+echo "Starting. This takes up to a minute."
+for _ in {1..60}; do
+  if curl --silent --fail --noproxy 127.0.0.1 --output /dev/null http://127.0.0.1:3080/; then
+    echo "Velxio is ready: http://localhost:3080/editor"
+    exit 0
+  fi
+  sleep 2
+done
+echo "It didn't start. See why with: docker logs velxio" &gt;&amp;2
+exit 1</pre></details>
+<div class="shell"><pre>bash lessons/07-ports-and-simulator/03_start.sh</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>See the program we'll run</h2>
+<p>This is ours, in MicroPython. You don't need to understand it all. Look for:</p>
+<ul><li>the pins near the top, which match the tour you just did</li><li>SIMULATOR = True, explained in the next step</li><li>the STOPS list near the end: seven parts to try</li></ul>
+<p>Press q to leave.</p>
+<div class="shell"><pre>less lessons/07-ports-and-simulator/01_board_tour.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>What's different from your board</h2>
+<p>Velxio has no copy of your exact board, so we build a stand-in: a plain ESP32 with the same parts on the same pins. These things differ:</p>
+<ul><li>Three of the screen's wires. Yours uses IO14, IO13 and IO12. Velxio only draws a screen on IO18, IO23 and IO19.</li><li>The screen's chip. This one is an ILI9341. Yours is probably an ST7789, which is a close cousin.</li><li>No touch. The open-source version has no touchscreen.</li><li>The backlight. The program dims it, but the simulated screen stays bright.</li><li>A knob and a yellow light, which we added to give two of the sockets something to do.</li><li>Bigger resistors would be normal for the colour light. These are small so that you can see it.</li></ul>
+</section>
+<section class="step">
+<h2>Wire up the stand-in</h2>
+<p>This script holds the list of wires, one line for each. It writes a project file that Velxio can open. You should see 'Wired 11 parts to the ESP32.'</p>
+<details open><summary>Read 02_wire_it.py first</summary><pre>#!/usr/bin/env python3
+"""Wire up a stand-in for your board, and save it as a Velxio project.
+
+    python3 02_wire_it.py          writes simulator/cyd-tour.vlx
+
+Velxio has no model of the ESP32-2432S028. So this takes a plain ESP32 and
+connects each part to the same pin that your board uses, with one exception:
+three of the screen's wires. See SCREEN_BUS below.
+"""
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = Path("simulator/cyd-tour.vlx")
+
+# name: (Velxio's part, across, down, settings)
+PARTS = {
+    "screen": ("ili9341", 560, -270, {}),
+    "boot": ("pushbutton", 440, -150, {"color": "green", "label": "BOOT"}),
+    "rgb": ("rgb-led", 700, 140, {"common": "anode"}),
+    "r-red": ("resistor", 560, 250, {"value": "100"}),
+    "r-green": ("resistor", 560, 275, {"value": "22"}),
+    "r-blue": ("resistor", 560, 300, {"value": "22"}),
+    "light": ("photoresistor-sensor", 10, -140, {"lux": "500"}),
+    "knob": ("potentiometer", 230, -150, {"value": 512}),
+    "speaker": ("buzzer", 60, 0, {}),
+    "extra": ("led", 270, 150, {"color": "yellow", "label": "IO27"}),
+    "r-extra": ("resistor", 150, 185, {"value": "220"}),
+}
+COLOURS = {"screen": "#22aaff", "boot": "#00cc66", "light": "#ff8800",
+           "knob": "#cc66ff", "speaker": "#ff66aa", "r-extra": "#ffdd00",
+           "extra": "#ffdd00", "r-red": "#ff7777", "r-green": "#77dd77",
+           "r-blue": "#7799ff"}
+
+# The exception. Your board uses 14, 13 and 12 here, but Velxio only draws a
+# screen that's on 18, 23 and 19. On your board, those belong to the card slot.
+SCREEN_BUS = [("18", "screen", "SCK"), ("23", "screen", "MOSI"),
+              ("19", "screen", "MISO")]
+
+# (ESP32 pin, part, the part's pin). These are your board's own pins.
+WIRES = SCREEN_BUS + [
+    ("15", "screen", "CS"), ("2", "screen", "D/C"), ("21", "screen", "LED"),
+    ("EN", "screen", "RST"), ("3V3", "screen", "VCC"), ("GND.1", "screen", "GND"),
+    ("0", "boot", "1.l"), ("GND.1", "boot", "2.l"),
+    ("4", "r-red", "1"), ("16", "r-green", "1"), ("17", "r-blue", "1"),
+    ("3V3", "rgb", "COM"),
+    ("34", "light", "AO"), ("3V3", "light", "VCC"), ("GND.1", "light", "GND"),
+    ("35", "knob", "SIG"), ("3V3", "knob", "VCC"), ("GND.1", "knob", "GND"),
+    ("26", "speaker", "2"), ("GND.1", "speaker", "1"),
+    ("27", "r-extra", "1"), ("GND.1", "extra", "C"),
+]
+# Wires that go from one part to another, through a resistor.
+LINKS = [("r-red", "2", "rgb", "R"), ("r-green", "2", "rgb", "G"),
+         ("r-blue", "2", "rgb", "B"), ("r-extra", "2", "extra", "A")]
+
+
+def wire(number, start, start_pin, end, end_pin):
+    colour = {"3V3": "#ff4444", "GND.1": "#000000"}.get(
+        start_pin, COLOURS.get(end, COLOURS.get(start)))
+    return {
+        "id": "w{}".format(number), "color": colour, "waypoints": [],
+        "start": {"componentId": start, "pinName": start_pin, "x": 0, "y": 0},
+        "end": {"componentId": end, "pinName": end_pin, "x": 0, "y": 0},
+    }
+
+
+def project():
+    ends = [("esp32", pin, part, part_pin) for pin, part, part_pin in WIRES] + LINKS
+    return {
+        "format": "velxio-project", "version": 1, "name": "cyd-tour",
+        "exportedAt": "2026-12-30T00:00:00.000Z",
+        "boards": [{
+            "id": "esp32", "boardKind": "esp32-devkit-c-v4", "x": 340, "y": 60,
+            "activeFileGroupId": "group-esp32", "languageMode": "micropython",
+            "serialBaudRate": 115200,
+        }],
+        "fileGroups": {"group-esp32": [{
+            "name": "main.py",
+            "content": (HERE / "01_board_tour.py").read_text(encoding="utf-8"),
+        }]},
+        "components": [
+            {"id": name, "metadataId": kind, "x": x, "y": y, "properties": settings}
+            for name, (kind, x, y, settings) in PARTS.items()
+        ],
+        "wires": [wire(n, *end) for n, end in enumerate(ends, 1)],
+        "activeBoardId": "esp32",
+    }
+
+
+if __name__ == "__main__":
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(project(), indent=2) + "\n", encoding="utf-8")
+    print("Wired {} parts to the ESP32.".format(len(PARTS)))
+    print("Saved", OUT)</pre></details>
+<div class="shell"><pre>python3 lessons/07-ports-and-simulator/02_wire_it.py</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Open the simulator</h2>
+<p>Your browser should show a list of starting points. Press Cancel, because we have our own.</p>
+<p><a href="http://localhost:3080/editor">Open localhost:3080/editor</a></p>
+</section>
+<section class="step">
+<h2>Open the project</h2>
+<p class="hint">You do this by hand</p>
+<ol><li>In Velxio, click File, then 'Open project...'</li><li>Go to this lesson's my-mystery-miner folder, then simulator.</li><li>Choose cyd-tour.vlx.</li><li>When it asks 'Load project?', click Load. There's nothing of yours to lose yet.</li></ol>
+<p>You should see an ESP32 in the middle, a screen above it and coloured wires. The program is on the left. If you can't see everything, use the minus button at the bottom right, or drag the background.</p>
+</section>
+<section class="step">
+<h2>Run it</h2>
+<p class="hint">You do this by hand</p>
+<ol><li>Click the green triangle at the top.</li><li>Wait about 10 seconds. Your browser may fetch MicroPython from micropython.org first. If it can't, Velxio uses its own copy.</li><li>Look at the simulated screen.</li></ol>
+<p>You should see 'Stop 1 of 7' and red, green and blue bars. A panel at the bottom shows what the program says.</p>
+</section>
+<section class="step">
+<h2>Visit the seven stops</h2>
+<p class="hint">You do this by hand</p>
+<p>Click the green BOOT button to move on. Hold each click for a moment, like a real press.</p>
+<ol><li>Screen: three coloured bars.</li><li>Backlight: the bar shows how bright the lamp would be.</li><li>Colour light: red, green, then blue, on the small light.</li><li>Light sensor: click the blue sensor board, then drag Illumination. A lower number means more light.</li><li>Speaker: a short beep about once a second. Check your volume.</li><li>Top connector: click the knob and turn it. The number goes from 0 to 4095.</li><li>CN1 connector: the yellow light goes on and off.</li></ol>
+</section>
+<section class="step">
+<h2>Change something</h2>
+<p class="hint">You do this by hand</p>
+<ol><li>Click the red square to stop.</li><li>In the program, find freq=440 in speaker_stop, and make it 880.</li><li>Run it again and go to stop 5.</li></ol>
+<p>The beep should be higher. Next, try the words in STOPS, but keep each one to 14 letters. If it breaks, open cyd-tour.vlx again to go back.</p>
+</section>
+<section class="step">
+<h2>Stop the simulator</h2>
+<p>This removes the running copy. Changes you made in the browser are lost, unless you used File, then 'Export project (.vlx)'. The download stays, so it starts quickly next time.</p>
+<div class="shell"><pre>docker rm -f velxio</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>You can now say what every port is for:</p>
+<ul><li>USB and P5: power, and talking to a computer</li><li>CN1: the best place for a new sensor</li><li>the socket above it: a knob or sensor on IO35</li><li>the left edge: a small speaker</li><li>TF: a memory card</li></ul>
+<p>And three rules: power off first, 3.3 volts only, and check every label.</p>
+<p>To get the disk space back, delete the image with 'docker image ls', then 'docker rmi' and its ID.</p>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You can say what every socket on the board is for, and you've tried the parts without risking the real one.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="2" data-why="the pins are made for 3.3 volts, and 5 can kill the chip.">
+<legend>1. How much can you safely put on an IO pin?</legend>
+<label><input type="radio" name="q1" value="0"> Up to 5 volts</label>
+<label><input type="radio" name="q1" value="1"> Up to 12 volts</label>
+<label><input type="radio" name="q1" value="2"> Up to 3.3 volts</label>
+</fieldset>
+<fieldset data-answer="0" data-why="CN1 has power, ground and two pins, which is what most small sensors need.">
+<legend>2. Where would you connect a new I2C sensor?</legend>
+<label><input type="radio" name="q2" value="0"> The CN1 socket</label>
+<label><input type="radio" name="q2" value="1"> The P5 socket</label>
+<label><input type="radio" name="q2" value="2"> The speaker socket</label>
+</fieldset>
+<fieldset data-answer="1" data-why="the stand-in has different screen wires and no touch, and the seller&#x27;s software never ran in it.">
+<legend>3. The tour works in the simulator. What does that prove?</legend>
+<label><input type="radio" name="q3" value="0"> The real board works too</label>
+<label><input type="radio" name="q3" value="1"> Our program works in Velxio</label>
+<label><input type="radio" name="q3" value="2"> The seller's software is safe</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display/blob/main/PINS.md">The community's pin guide for this board</a>. Read "What pins are available on the CYD?" first.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong>The page doesn't open:</strong> run <code>docker logs velxio</code> and paste the end of it into the project.</li><li><strong>"Port is already allocated":</strong> something else is using port 3080. Stop it, then try again.</li><li><strong>The screen stays black:</strong> wait 20 seconds. Then check that the program still says <code>SIMULATOR = True</code>, and run it again.</li><li><strong>BOOT does nothing:</strong> hold the click a little longer.</li><li><strong>No beep:</strong> click anywhere on the page first. Browsers block sound until you do.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "What could I build with only CN1 and one cheap sensor?"</div>
+<nav class="course"><a href="../../lessons/06-nmminer/index.html">Previous: Set up NMMiner with your eyes open</a><a href="../../index.html">All lessons</a><span></span></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

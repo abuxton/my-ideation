@@ -26,6 +26,7 @@ BACKUP="backup/miner-backup.bin"
 # The first USB serial port, to offer as the default answer.
 first_port() {
   local port
+  [ "$DN_MODE" = "export" ] && return   # keep this Mac's port name off the web page
   for port in /dev/cu.*usbserial*; do
     [ -e "$port" ] && { echo "$port"; return; }
   done

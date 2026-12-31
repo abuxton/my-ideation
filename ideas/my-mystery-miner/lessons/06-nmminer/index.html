@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up NMMiner with your eyes open</title>
+<meta name="description" content="NMMiner is the software the board came with. Find out whether the seller&#x27;s copy is the maker&#x27;s own, install the maker&#x27;s copy if you want to, and set it up with your own address.">
+<link rel="stylesheet" href="../../do-nothing/pages/style.css">
+<link rel="stylesheet" href="../../do-nothing/pages/lesson.css">
+</head>
+<!-- Built by do-nothing pages. Don't edit by hand. -->
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker"><a href="../../index.html">Lessons</a> · Lesson 6 of 7</div>
+  <h1>Set up NMMiner with your eyes open</h1>
+  <p class="lede">NMMiner is the software the board came with. Find out whether the seller's copy is the maker's own, install the maker's copy if you want to, and set it up with your own address.</p>
+  <div class="facts">
+<p><strong>Work in:</strong> the <code>my-mystery-miner</code> folder. Type every command there, so that backups stay where git ignores them.</p>
+<p><strong>You need:</strong></p>
+<ul><li>lesson 1 finished, with the backup and its fingerprint in <code>backup/</code>, made while the licence was working</li><li>about 150 MB of free space</li><li>a guest Wi-Fi network with 2.4 GHz</li><li>a public bitcoin address, from <a href="../05-clean-start/README.md#keep-your-wallet-safe">lesson 5's</a> wallet steps</li><li>the board, and a USB cable that carries data, if you install the maker's copy</li><li>about 45 minutes</li></ul>
+<p><strong>Tested on hardware:</strong> not yet. The steps have been run with stand-ins for the board and the maker's files. The real files haven't been downloaded or unpacked.</p>
+  </div>
+</header>
+<div class="note">Nothing on this page runs. Type each command in a terminal, from the project's top folder. To be walked through the same steps there: <code>./lessons/06-nmminer/teach.sh</code></div>
+<div class="walk" hidden><button type="button" class="back">Back</button><span class="where" role="status"></span><button type="button" class="all">Show all</button><button type="button" class="next">Next</button></div>
+<section class="step">
+<h2>Two ways to run NMMiner</h2>
+<p>The board holds one program at a time. For NMMiner you can use:</p>
+<ul><li>the copy it came with. If NerdMiner is on the board now, lesson 2 puts NMMiner back, licence included</li><li>the maker's copy, version 2.0.04, which you install in Part 3</li></ul>
+<p>It's the same version, so compare them first. If they match, there's nothing to gain by installing it again.</p>
+</section>
+<section class="step">
+<h2>Look after your licence</h2>
+<p>NMMiner needs a paid licence to mine, and it's tied to this one board. The maker says updating keeps it. We don't know where on the board it's stored, so:</p>
+<ul><li>have a backup from a time when the licence was working</li><li>never erase the whole board on the way to NMMiner</li></ul>
+<p>If you activated the licence after making your backup, make a new backup first. The README shows how.</p>
+</section>
+<section class="step">
+<h2>Why it keeps restarting</h2>
+<p>With no Wi-Fi, NMMiner shows its setup page and counts down. In your photo it was at 178 seconds. When it reaches zero it restarts and waits again. That looks like it's working as designed, and it should stop once it has Wi-Fi.</p>
+<p>There's also a reported fault on boards like this, and it looks different: a countdown of about 10 seconds that nobody started, then a factory reset, even with Wi-Fi set. If you see that, unplug it and go back to your backup.</p>
+</section>
+<section class="step">
+<h2>Check your backup is safe</h2>
+<p>You must see 'miner-backup.bin: OK'. If you don't, stop and do lesson 1 first.</p>
+<div class="shell"><pre>shasum -a 256 -c backup/miner-backup.bin.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check esptool is still here</h2>
+<p>You should see v5.7.0. If you deleted .venv, do the Python and esptool steps of lesson 1 again.</p>
+<div class="shell"><pre>.venv/bin/esptool version</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Download the maker's files</h2>
+<p>This gets version 2.0.04, the one on your screen, from the maker's page on GitHub. It's about 42MB, because it covers every board they support. Nothing runs.</p>
+<div class="shell"><pre>mkdir -p firmware &amp;&amp; curl --fail --location --output firmware/nmminer-v2.0.04.rar https://github.com/NMminer1024/NMMiner/releases/download/v2.0.04/firmware.rar</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Check their fingerprint</h2>
+<p>You should see 'OK'. If it says FAILED, delete the file and don't use it.</p>
+<div class="shell"><pre>cat lessons/06-nmminer/nmminer.sha256 &amp;&amp; shasum -a 256 -c lessons/06-nmminer/nmminer.sha256</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Compare it with the maker's page</h2>
+<p>Don't just trust this lesson. On the page, open Assets and find firmware.rar. The sha256 beside it should match the one you just saw. It starts 4d666d7e and ends e34f1d7d.</p>
+<p><a href="https://github.com/NMminer1024/NMMiner/releases/tag/v2.0.04">Open github.com/NMminer1024/NMMiner/releases/tag/v2.0.04</a></p>
+</section>
+<section class="step">
+<h2>Unpack them</h2>
+<p>It's a RAR file, which the Mac's own tar can usually open. If you see an error, the README has another way. The first part checks the fingerprint again, so a changed file is never unpacked.</p>
+<div class="shell"><pre>shasum -a 256 -c lessons/06-nmminer/nmminer.sha256 &amp;&amp; mkdir -p firmware/nmminer-unpacked &amp;&amp; tar -xf firmware/nmminer-v2.0.04.rar -C firmware/nmminer-unpacked</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Pick out the files for this board</h2>
+<p>The board is sold with one of two screens, called ST7789 and ILI9341, and each has its own set of files. You should see two 'Ready' lines.</p>
+<details open><summary>Read 01_pick.sh first</summary><pre>#!/usr/bin/env bash
+# Copy out the maker's files for this board. It comes with one of two screens,
+# so there are two sets. Run it from the my-mystery-miner folder.
+set -eu
+
+from=firmware/nmminer-unpacked
+for screen in st7789 ili9341; do
+  found="$(find "$from" -type d -name "esp32-2432s028*-$screen")"
+  [ -n "$found" ] &amp;&amp; [ "$(printf '%s\n' "$found" | wc -l)" -eq 1 ] \
+    || { echo "Expected one folder for $screen in $from, but found: ${found:-none}" &gt;&amp;2; exit 1; }
+  mkdir -p "firmware/nmminer/$screen"
+  for file in bootloader partitions boot_app0 firmware littlefs; do
+    cp "$found/$file.bin" "firmware/nmminer/$screen/"
+  done
+  echo "Ready: firmware/nmminer/$screen"
+done</pre></details>
+<div class="shell"><pre>bash lessons/06-nmminer/01_pick.sh</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Compare them with the seller's copy</h2>
+<p>This is the interesting one. It compares the maker's files with your backup:</p>
+<ul><li>MATCH: the seller's program is the maker's own, and you learn which screen you have</li><li>NO MATCH: it's another build, or somebody changed it. Look at it in lesson 4</li></ul>
+<p>The firmware line decides it. A different bootloader is worth a note too, because it runs first. The littlefs and boot_app0 files can change in normal use, so differences there prove nothing.</p>
+<details open><summary>Read 02_compare.py first</summary><pre>"""Compare a backup with the maker's own files, to see if the seller changed them.
+
+Usage: python 02_compare.py BACKUP FOLDER...      compare, one folder for each screen
+       python 02_compare.py --layout FOLDER       only check the files fit together
+"""
+import os
+import struct
+import sys
+
+# Where each file goes in the flash. The --layout check makes sure they agree
+# with the maker's own partition table.
+FILES = [("bootloader", 0x1000), ("partitions", 0x8000), ("boot_app0", 0xE000),
+         ("firmware", 0x10000), ("littlefs", 0x390000)]
+
+
+def load(folder):
+    files = {}
+    for name, _ in FILES:
+        with open(os.path.join(folder, f"{name}.bin"), "rb") as f:
+            files[name] = f.read()
+    return files
+
+
+def layout_problems(files):
+    """Check every file lands exactly where the partition table expects it."""
+    table = {}
+    for at in range(0, len(files["partitions"]) - 31, 32):
+        entry = files["partitions"][at:at + 32]
+        if entry[:2] != b"\xaa\x50":
+            break
+        kind, sub, start, size = struct.unpack_from("&lt;BBII", entry, 2)
+        table[start] = (kind, sub, size)
+    wanted = {"boot_app0": (1, {0}), "firmware": (0, set(range(0x20))),
+              "littlefs": (1, {0x82, 0x83})}
+    problems = [] if table else ["the partition table can't be read"]
+    for name, where in FILES:
+        if name not in wanted or not table:
+            continue
+        kind, sub, size = table.get(where, (None, None, 0))
+        if kind != wanted[name][0] or sub not in wanted[name][1]:
+            problems.append(f"{name} doesn't belong at {where:#x}")
+        elif len(files[name]) &gt; size:
+            problems.append(f"{name} is too big for its place")
+    if len(files["bootloader"]) &gt; 0x7000:
+        problems.append("bootloader is too big for its place")
+    return problems
+
+
+def compare(flash, folder):
+    files = load(folder)
+    print(f"\n{folder}")
+    same = False
+    for name, where in FILES:
+        official = files[name]
+        ours = flash[where:where + len(official)]
+        different = sum(a != b for a, b in zip(ours, official)) + len(official) - len(ours)
+        if name == "firmware":
+            same = different == 0
+        result = "identical" if not different else f"{different:,} of {len(official):,} bytes differ"
+        print(f"  {name:&lt;11} {result}")
+    return same
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--layout":
+        problems = layout_problems(load(args[1]))
+        if problems:
+            sys.exit("Don't install these files: " + "; ".join(problems))
+        print("The files fit together.")
+        return
+    if len(args) &lt; 2 or args[0].startswith("-"):
+        sys.exit(__doc__)
+
+    with open(args[0], "rb") as f:
+        flash = f.read()
+    matches = [folder for folder in args[1:] if compare(flash, folder)]
+    print()
+    if matches:
+        print(f"MATCH: the program in the backup is the maker's own, from {matches[0]}.")
+        print("Check its bootloader line above too. It should be identical, or nearly.")
+        print(f"Your screen type is: {os.path.basename(matches[0].rstrip('/'))}")
+    else:
+        print("NO MATCH: the program in the backup isn't either of these files.")
+        print("It could be another build, or it could have been changed.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except OSError as error:
+        sys.exit(f"Can't read a file: {error}")</pre></details>
+<div class="shell"><pre>.venv/bin/python lessons/06-nmminer/02_compare.py backup/miner-backup.bin firmware/nmminer/st7789 firmware/nmminer/ili9341</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Do you need to install it?</h2>
+<ul><li>It matched, and NMMiner is on the board: skip to the 'Get a guest network ready' step.</li><li>It matched, but NerdMiner is on the board: use lesson 2, then come back to that step.</li><li>It didn't match, and you want the maker's version: carry on.</li></ul>
+<p>A match means the seller didn't change the program. It doesn't mean the program is harmless: we found no public source code for it.</p>
+</section>
+<section class="step">
+<h2>Plug the board in with BOOT held down</h2>
+<p class="hint">You do this by hand</p>
+<p>Skip this part if you decided not to install. Otherwise:</p>
+<ol><li>Unplug any other ESP32 or Arduino boards.</li><li>Hold BOOT, the lower of the two small buttons.</li><li>Plug in one USB cable.</li><li>Count to two, then let go.</li></ol>
+</section>
+<section class="step">
+<h2>List the USB serial ports</h2>
+<p>Find the one with VID:PID=1A86:7523. Its name starts with /dev/cu.</p>
+<div class="shell"><pre>.venv/bin/python -m serial.tools.list_ports -v</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Which port is it?</h2>
+<p>Type its name. If one is offered below, check it's the same. If you're not installing, type none.</p>
+<div class="note">The commands on this page use <code>&lt;PORT&gt;</code>. Swap in your own answer when you type them.</div>
+</section>
+<section class="step">
+<h2>Which screen does it have?</h2>
+<p>Type st7789 or ili9341. If the comparison named one, use that. If not, try st7789: the maker says boards with its miner logo have that one, and yours has the logo.</p>
+<div class="note">The commands on this page use <code>st7789</code>. Swap in your own answer when you type them.</div>
+</section>
+<section class="step">
+<h2>OVERWRITE the program with the maker's copy</h2>
+<p>This is the step that writes. It replaces NMMiner's program and web page, and leaves the settings area alone, because the licence may be there. So this isn't a full clean: old settings stay until you change them.</p>
+<p>It checks your backup, the download and the layout of the files first, and stops if anything is wrong. Leave the cable alone until it finishes. If it's interrupted, plug in with BOOT held and run it again.</p>
+<div class="shell"><pre>shasum -a 256 -c backup/miner-backup.bin.sha256 &amp;&amp; shasum -a 256 -c lessons/06-nmminer/nmminer.sha256 &amp;&amp; .venv/bin/python lessons/06-nmminer/02_compare.py --layout firmware/nmminer/st7789 &amp;&amp; cd firmware/nmminer/st7789 &amp;&amp; ../../../.venv/bin/esptool --before no-reset --after no-reset --port '&lt;PORT&gt;' write-flash 0x1000 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware.bin 0x390000 littlefs.bin</pre><button type="button" class="copy">Copy</button></div>
+</section>
+<section class="step">
+<h2>Unplug the board</h2>
+<p class="hint">You do this by hand</p>
+<p>If you installed it, the maker's copy is on the board but hasn't started. Leave it unplugged while you get ready.</p>
+</section>
+<section class="step">
+<h2>Get a guest network ready</h2>
+<p class="hint">You do this by hand</p>
+<p>NMMiner's own web page has no password, so anyone on the same network can open it and see or change its settings. That makes a guest network more important here than for NerdMiner.</p>
+<ol><li>Turn on guest Wi-Fi in your router, with 2.4 GHz.</li><li>Give it a password you don't use anywhere else.</li><li>If there's a setting that stops guests seeing each other, turn it on after you've finished setting up.</li></ol>
+</section>
+<section class="step">
+<h2>Get a public address ready</h2>
+<p class="hint">You do this by hand</p>
+<p>Use the wallet you made in lesson 5, or follow its 'Make a wallet, safely' step now. You need only the public address. Never type a recovery phrase or private key into the miner, its web page or a licence page.</p>
+</section>
+<section class="step">
+<h2>Start it and join its hotspot</h2>
+<p class="hint">You do this by hand</p>
+<p>Lesson 1 said not to join this hotspot. Now you're choosing to, with a guest network and an address ready.</p>
+<ol><li>Plug the board into a charger or battery pack, without touching BOOT.</li><li>On your phone, join nmap-2.4g. The password is on the screen.</li><li>A setup page should open. If not, visit <a href="http://192.168.4.1">http://192.168.4.1</a></li></ol>
+<p>You have about three minutes before it restarts. If it does, join again.</p>
+</section>
+<section class="step">
+<h2>Change what's already filled in</h2>
+<p class="hint">You do this by hand</p>
+<p>NMMiner fills in some answers for you, and they aren't yours:</p>
+<ul><li>Wi-Fi: type your guest network's name and password</li><li>wallet: it starts with somebody else's address. Replace it with yours, or you'll be mining for them</li><li>if there's a second or fallback wallet, replace that too</li><li>pool: solobtc.nmminer.com is the maker's own pool. It's fine to leave</li></ul>
+<p>Check the first and last six characters of the address against your wallet. Press Save, then wait 15 seconds and don't unplug it. It restarts by itself.</p>
+</section>
+<section class="step">
+<h2>What it will connect to</h2>
+<p>From the maker's own notes, expect:</p>
+<ul><li>its pools: solobtc.nmminer.com and au.solobtc.nmminer.com</li><li>a public leaderboard, ladder.nmminer.com, which ranks wallet addresses</li><li>Binance, for prices</li><li>a weather service</li></ul>
+<p>It also looks for other devices on its own network. If your router can list where a device connects, anything not on this list is worth a note.</p>
+</section>
+<section class="step">
+<h2>Recap</h2>
+<p>You know whether the seller's program is the maker's own, and NMMiner is set up with your address instead of theirs. Next:</p>
+<ul><li>try the same with NerdMiner in lesson 5, and compare them. The main README has a table to fill in</li><li>to come back to NMMiner after that, use lesson 2. It brings back your licence, but also the old settings, so set it up again</li><li>unplug the board to stop it</li></ul>
+</section>
+<section class="step">
+<h2>Your win</h2>
+<div class="win"><p>You know whether the seller's program is the maker's own, and any prize would go to your address.</p></div>
+</section>
+<section class="step">
+<h2>Check yourself</h2>
+
+<form class="quiz">
+<fieldset data-answer="1" data-why="it&#x27;s genuine, but we found no public source code, so nobody here can say what else it does.">
+<legend>1. The seller's copy matches the maker's. What does that tell you?</legend>
+<label><input type="radio" name="q1" value="0"> The program is completely harmless</label>
+<label><input type="radio" name="q1" value="1"> The seller didn't change it</label>
+<label><input type="radio" name="q1" value="2"> The licence is still working</label>
+</fieldset>
+<fieldset data-answer="0" data-why="we don&#x27;t know where the licence is stored, so nothing in this lesson erases the settings.">
+<legend>2. Why does the install step leave the settings area alone?</legend>
+<label><input type="radio" name="q2" value="0"> The licence may be there</label>
+<label><input type="radio" name="q2" value="1"> The screen settings are there</label>
+<label><input type="radio" name="q2" value="2"> The wallet phrase is there</label>
+</fieldset>
+<fieldset data-answer="2" data-why="it starts with somebody else&#x27;s address, so you&#x27;d be mining for them.">
+<legend>3. What must you replace on the setup page?</legend>
+<label><input type="radio" name="q3" value="0"> The maker's own mining pool</label>
+<label><input type="radio" name="q3" value="1"> The name of its hotspot</label>
+<label><input type="radio" name="q3" value="2"> The wallet address already there</label>
+</fieldset>
+</form>
+</section>
+<section class="step">
+<h2>Read next</h2>
+<p><a href="https://wiki.nmminer.com/docs/getting-started/first-configuration/">NMMiner's first configuration guide</a>. Read "Fields" before you fill in the setup page.</p>
+</section>
+<div class="walk walk-end" hidden><button type="button" class="back">Back</button><button type="button" class="next">Next</button></div>
+<details class="more"><summary>If something goes wrong</summary>
+<ol><li><strong><code>tar</code> can't open the file:</strong> run <code>brew install sevenzip</code>, then <code>7zz x firmware/nmminer-v2.0.04.rar -ofirmware/nmminer-unpacked</code>.</li><li><strong>"Expected one folder":</strong> the maker's folders are laid out differently from what we expected. Run <code>find firmware/nmminer-unpacked -name '*2432s028*'</code> and paste the result into the project.</li><li><strong>"Don't install these files":</strong> they don't fit the board's layout the way we expected. Don't force it. Paste the message into the project.</li><li><strong>The screen is white or wrong after installing:</strong> it's the other type. Run the install step again with the other name.</li><li><strong>It asks for a licence:</strong> put your backup back with <a href="../02-put-it-back/">lesson 2</a>. It holds the licence, if you made it while that was working.</li><li><strong>You activated the licence after making your backup:</strong> move the old one with <code>mkdir backup/old &amp;&amp; mv backup/miner-backup.* backup/old/</code>, then do <a href="../01-look-inside/">lesson 1</a> again.</li><li><strong>"Failed to connect":</strong> unplug, hold BOOT, plug in again and retry the step.</li></ol>
+</details>
+<div class="ask"><strong>Stuck, or curious?</strong> Ask your coding agent: "How does comparing two files byte by byte show that nobody changed one of them?"</div>
+<nav class="course"><a href="../../lessons/05-clean-start/index.html">Previous: Start clean with software you can check</a><a href="../../index.html">All lessons</a><a href="../../lessons/07-ports-and-simulator/index.html">Next: Tour the ports, then try them on a simulated board</a></nav>
+</main>
+<script src="../../do-nothing/pages/lesson.js"></script>
+</body>
+</html>

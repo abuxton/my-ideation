@@ -9,6 +9,7 @@ This repo is an incubator: many small, unrelated ideas, each in its own folder u
 | `ideas/<name>/` | One idea, with its own README, language, dependencies and `.gitignore` |
 | `ideas/_template/` | The starting point for a new idea |
 | `do-nothing/` | The shared tool for writing do-nothing lessons |
+| `index.html` | Links to the ideas that have web pages. Written by hand |
 | `tmp/` | Scratch files. Never committed |
 
 ## Working on an idea
@@ -28,28 +29,21 @@ A do-nothing lesson walks someone through a procedure. It explains each step, sh
 
 ```bash
 ./do-nothing/do-nothing kits       # kinds of starter kit
-./do-nothing/do-nothing new scripting ideas/my-idea/lessons/01-first "My first lesson"
+ln -s ../../do-nothing ideas/my-idea/do-nothing    # once for each idea with lessons
+./ideas/my-idea/do-nothing/do-nothing new scripting lessons/01-first "My first lesson"
 ./do-nothing/do-nothing list       # every lesson in the repo
 ./do-nothing/do-nothing check      # check them all; runs none of their commands
 ./ideas/my-idea/lessons/01-first/teach.sh --dry-run    # read it as the learner will
 ```
 
 - **Lessons live in `ideas/<name>/lessons/NN-name/`**, not in a `lessons/` folder at the top. List them in the idea's README, not the root one.
-- **A lesson that creates files must run from its idea's folder.** A new lesson runs from the repo root, because that's where `do-nothing/` is, so a bare `backup/` or `.venv/` lands where the idea's `.gitignore` doesn't apply. In `teach.sh`, replace the `. do-nothing/do-nothing.sh || exit 1` line with this, as the `my-mystery-miner` lessons do:
-
-  ```bash
-  TOOL="$PWD/do-nothing/do-nothing.sh"
-  cd "$LESSON/../.." || exit 1
-  . "$TOOL" || exit 1
-  ```
-
-  `check` then can't spot a numbered script that a step names but doesn't exist, so check those yourself.
+- **Give an idea with lessons a link to the tool:** `ln -s ../../do-nothing ideas/my-idea/do-nothing`. The idea is then its own project. Its lessons run from its folder, so what they create stays where its `.gitignore` applies, and `./do-nothing/do-nothing` works there too. Without the link, lessons run from the repo root.
 - **Before a lesson saves anything private**, such as a device backup, credentials or keys, prove git ignores it: `git check-ignore -v PATH`.
 - **Don't run a lesson for the person** or answer its prompts. Test with `--dry-run` and `check`. Never write that something was tested on hardware; only the person holding it can say that.
 - **Don't run `do-nothing readme --force` here.** It replaces the incubator's README.
-- **Web pages are optional.** `page` and `pages` also build an `index.html` at the repo root, so ask before adding the first one. Never edit a built `index.html` by hand.
-- **Don't edit `do-nothing/`** unless asked. It's a copy of the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template), and updating replaces the folder. If you do change it, run `./do-nothing/tests/run.sh`.
-- **When an idea with lessons graduates**, it needs its own copy of the tool: `./do-nothing/do-nothing install PATH-TO-NEW-REPO`. Then run `check` there, and fix any `ideas/<name>/` paths.
+- **Web pages are optional.** Run `page` and `pages` from the idea's folder. They build a page for each lesson and the idea's `index.html`, so never edit those by hand. The root `index.html` is the exception: it's written by hand, and gets a card for each idea that has its own.
+- **Don't edit `do-nothing/`** unless asked. It's a copy of the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template), and updating replaces the folder. Ours has one addition the template lacks, support for projects inside a project (`project_of` and `build_pages`), so don't lose it in an update. If you do change it, run `./do-nothing/tests/run.sh`.
+- **When an idea with lessons graduates**, delete its `do-nothing` link in the new repo, then give it a real copy: `./do-nothing/do-nothing install PATH-TO-NEW-REPO`. Run `check` there.
 
 ## Checks
 
@@ -57,7 +51,7 @@ There is no repo-wide test suite, and no CI runs: GitHub ignores workflow files 
 
 | Changed | Run from the repo root |
 |---|---|
-| Any lesson | `./do-nothing/do-nothing check` |
+| Any lesson | `./ideas/<name>/do-nothing/do-nothing check`. From the root, `check` covers every idea but can't spot a missing numbered script |
 | `do-nothing/` itself | `./do-nothing/tests/run.sh` |
 | `ideas/my-social-meter/firmware/` | `make -C ideas/my-social-meter/firmware/host test` |
 

@@ -2,6 +2,8 @@
 
 NMMiner is the software the board came with. Find out whether the seller's copy is the maker's own, install the maker's copy if you want to, and set it up with your own address.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - lesson 1 finished, with the backup and its fingerprint in `backup/`, made while the licence was working
@@ -20,8 +22,6 @@ NMMiner is the software the board came with. Find out whether the seller's copy 
 ./lessons/06-nmminer/teach.sh --dry-run   # read it all, run nothing
 ./lessons/06-nmminer/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## Scripts
 

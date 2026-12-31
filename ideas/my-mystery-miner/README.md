@@ -4,7 +4,13 @@ A very cheap "bitcoin miner" from an unknown seller. The mining isn't interestin
 
 ## Try it
 
-Do-nothing lessons for a Mac: they explain each step, show the exact command, and run nothing unless you press `r`. Start with lesson 1, from this folder:
+**Start here:** open [`index.html`](index.html) in a browser. It links every lesson, one step at a time, each with a short quiz at the end. The pages run nothing.
+
+```bash
+open index.html
+```
+
+The same lessons run in a terminal too. They're do-nothing lessons for a Mac: they explain each step, show the exact command, and run nothing unless you press `r`. Start with lesson 1, from this folder:
 
 ```bash
 ./lessons/01-look-inside/teach.sh --dry-run   # read it all, run nothing
@@ -75,6 +81,7 @@ The board holds one program at a time. **Make the backup first, while the licenc
 
 ## Notes
 
-- Lessons use the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template). They share the copy of its tool in [`do-nothing/`](../../do-nothing/) at the top of this repo, and run from this folder. If this idea moves to its own repo, it needs its own copy.
+- Lessons use the [do-nothing scripting template](https://github.com/abuxton/do-nothing-scripting-template). `do-nothing/` here is a link to [the shared copy](../../do-nothing/) of its tool at the top of this repo. If this idea moves to its own repo, replace the link with a real copy.
+- The web pages are built. Change a lesson's `teach.sh`, `README.md` or `page.md`, then run `./do-nothing/do-nothing pages` in this folder.
 - [Community notes on this board](https://github.com/witnessmenow/ESP32-Cheap-Yellow-Display)
 - [NMMiner](https://github.com/NMminer1024/NMMiner), the software it says it runs

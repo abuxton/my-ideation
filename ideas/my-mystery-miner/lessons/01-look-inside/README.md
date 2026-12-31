@@ -2,6 +2,8 @@
 
 List a cheap ESP32 "bitcoin miner" on your Mac, identify its chip, back up its software and explore the backup, without running that software or trusting it.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - a Mac with Python 3.10 or newer
@@ -18,8 +20,6 @@ List a cheap ESP32 "bitcoin miner" on your Mac, identify its chip, back up its s
 ./lessons/01-look-inside/teach.sh --dry-run   # read it all, run nothing
 ./lessons/01-look-inside/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## Scripts
 

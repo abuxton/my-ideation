@@ -4,6 +4,8 @@ Erase the board and install a fresh copy of [NerdMiner](https://github.com/BitMa
 
 **This erases the board and installs new third-party software.** It isn't your backup and it isn't the NMMiner software the board came with. [Lesson 2](../02-put-it-back/README.md) puts the original back.
 
+**Work in:** the `my-mystery-miner` folder. Type every command there, so that backups stay where git ignores them.
+
 **You need:**
 
 - lesson 1 finished, with the backup and its fingerprint in `backup/`. The erase step won't run without them
@@ -22,8 +24,6 @@ Erase the board and install a fresh copy of [NerdMiner](https://github.com/BitMa
 ./lessons/05-clean-start/teach.sh --dry-run   # read it all, run nothing
 ./lessons/05-clean-start/teach.sh             # step by step
 ```
-
-Run these from the `my-mystery-miner` folder.
 
 ## Keep your wallet safe
 
