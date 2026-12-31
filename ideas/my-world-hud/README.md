@@ -9,7 +9,45 @@ The idea dates from when Google Glass appeared. The plan is to build it in the
 open: start with an ESP32 that has a screen and a camera, then move the same
 software onto open source glasses.
 
-Nothing is built yet. This is the idea and the research behind it.
+The focus and zoom work in a [simulator](#try-it) you can run on a laptop.
+Nothing runs on hardware yet.
+
+![The simulator: a street at dusk with the Noodle Bar in focus and its menu open](docs/simulator.png)
+
+## Try it
+
+Open [simulator/index.html](simulator/index.html) in a browser. There is nothing
+to install. The street and every place in it are made up.
+
+| To | Mouse or touch | Keyboard |
+|---|---|---|
+| Look around | Drag, or click a label to turn to it | Arrow keys |
+| Focus | Hold a place in the middle for half a second | The same |
+| Zoom in: times, menu, route | Click | Enter |
+| Go back | Go back button | Esc |
+| Reach towards the horizon | Scroll, or slide Reach | `+` and `-` |
+| Walk | | W A S D |
+| Hide everything | Hide layer button | H |
+
+**Glasses** only adds light to the scene, as a see-through display does.
+**Handheld** is the 240 x 320 screen from stage 1. **5 m GPS error** gives the
+layer a position that drifts around the real one, so you can watch labels slide
+off their shopfronts.
+
+The rules live in [core/](core/) as plain C++, which is what the ESP32 and the
+glasses would run. The browser runs that same code, compiled to WebAssembly.
+`make test` checks the rules. `make wasm` rebuilds the simulator after a change
+and needs [Zig](https://ziglang.org/download/).
+
+### What it showed
+
+- **A straight street bunches up.** Places 140 m, 215 m and 290 m away sit
+  within a few degrees of each other. Turning your head can't separate them, so
+  looking up and down picks between stacked labels, and reach skips past near ones.
+- **Midday is the hard case.** Added light washes out against a bright sky, even
+  with slightly tinted lenses. Compare 13:00 with 21:00.
+- **An opened card has to hold still.** Once you zoom in, it stays until you look
+  more than 25 degrees away. Otherwise reading a menu would lose it.
 
 ## What it looks like
 
@@ -62,7 +100,8 @@ to test the idea, and the code can carry over.
 
 ## Next
 
-- [ ] Run the scan, focus and zoom logic on a laptop with made-up places
+- [x] Run the scan, focus and zoom logic on a laptop with made-up places
+- [ ] Try the simulator and tune the timings and distances in `core/Hud.h`
 - [ ] Buy the stage 1 parts, after checking the board has pins free for GPS and a compass
 - [ ] Show the camera on the screen with one label fixed to a compass bearing
 - [ ] Load real places from OpenStreetMap for one street and walk it

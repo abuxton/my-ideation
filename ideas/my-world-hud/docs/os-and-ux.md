@@ -1,6 +1,7 @@
 # The OS and the UI/UX
 
-This is a proposed design. None of it is built.
+This is a proposed design. The ranking, focus and layout parts are built in
+[core/](../core/) and run in the [simulator](../README.md#try-it). The rest is not built.
 
 ## The OS: build a layer, not a kernel
 

@@ -15,7 +15,7 @@ they earn a repo of their own or get parked.
 | [my-zoltar](ideas/my-zoltar/) | growing | A fortune-teller that talks with Claude, listens and remembers its guests |
 | [my-staff-badge](ideas/my-staff-badge/) | seed | A wearable screen that shows your staff badge, with a Flipper Zero for the RFID half |
 | [my-yellow-display](ideas/my-yellow-display/) | seed | Giving a cheap "bitcoin miner" touchscreen board a better job, starting with a GitHub desk display |
-| [my-world-hud](ideas/my-world-hud/) | seed | A heads-up display that lights up the places around you and lets you zoom in on them |
+| [my-world-hud](ideas/my-world-hud/) | growing | A heads-up display that lights up the places around you and lets you zoom in on them |
 
 Status is one of:
 
