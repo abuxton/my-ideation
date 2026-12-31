@@ -8,7 +8,8 @@
 
 namespace hud {
 
-enum Kind : uint8_t { Food, Coffee, Shop, Culture, Park, Transit, Everyday, AnyKind = 255 };
+enum Kind : uint8_t { Food, Coffee, Shop, Culture, Park, Transit, Everyday,
+                      Adverts = 254, AnyKind = 255 };  // the last two only for lookFor()
 
 // How much of a place is drawn. Distance and reach decide it.
 enum Detail : uint8_t { Dot, Name, Full };
@@ -16,12 +17,17 @@ enum Detail : uint8_t { Dot, Name, Full };
 // How far the wearer has zoomed in on the focused place.
 enum Page : uint8_t { Summary, Times, Menu, Route };
 
+struct Span {
+  int16_t opens, closes;   // minutes after midnight. closes < opens runs past midnight
+};
+
 struct Place {
   float east, north;       // metres from a fixed point
   Kind kind;
-  int16_t opens, closes;   // minutes after midnight. closes < opens runs past midnight
   bool hasHours, hasMenu;
-  bool advert;             // drawn as an advert. Never affects ranking
+  uint8_t spanCount;       // times it opens today. 0 with hasHours is closed all day
+  Span spans[2];
+  bool advert;             // drawn as an advert. Never moves it up the ranking
   float nameWidth;         // pixels, measured by the drawing driver
 };
 
@@ -68,7 +74,7 @@ bool isOpen(const Place& p, int minute);
 
 class Hud {
  public:
-  static const int kMaxPlaces = 64;
+  static const int kMaxPlaces = 96;
 
   explicit Hud(const Settings& s = Settings()) : s_(s) {}
 

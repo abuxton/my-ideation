@@ -24,8 +24,8 @@ static Place at(float bearing, float metres, Kind kind = Food) {
   p.east = metres * std::sin(bearing / 57.29578f);
   p.north = metres * std::cos(bearing / 57.29578f);
   p.kind = kind;
-  p.opens = 9 * 60;
-  p.closes = 17 * 60;
+  p.spanCount = 1;
+  p.spans[0] = {9 * 60, 17 * 60};
   p.hasHours = p.hasMenu = true;
   p.nameWidth = 80;
   return p;
@@ -224,12 +224,37 @@ static void looking_for_one_kind_quiets_the_rest() {
   CHECK(find(h, 0) && find(h, 0)->detail == Dot);
 }
 
+static void looking_for_adverts() {
+  Hud h = make();
+  h.addPlace(at(0, 40));
+  Place p = at(3, 90);
+  p.advert = true;
+  h.addPlace(p);
+  h.lookFor(Adverts);
+  look(h, 0);
+  CHECK(h.focus() == 1);
+  CHECK(find(h, 0) && find(h, 0)->detail == Dot);
+}
+
+static void a_busy_street_still_labels_what_you_face() {
+  Hud h = make();
+  for (int i = 0; i < 20; ++i) h.addPlace(at((i % 2 ? 1 : -1) * (12 + i), 15 + i));
+  h.addPlace(at(0, 95));
+  look(h, 0);
+  CHECK(h.focus() == 20);
+}
+
 static void opening_times() {
   Place p = at(0, 50);
   CHECK(!isOpen(p, 8 * 60 + 59) && isOpen(p, 9 * 60) && !isOpen(p, 17 * 60));
-  p.opens = 18 * 60;
-  p.closes = 2 * 60;
+  p.spans[0] = {18 * 60, 2 * 60};
   CHECK(isOpen(p, 23 * 60) && isOpen(p, 60) && !isOpen(p, 2 * 60) && !isOpen(p, kNoon));
+  p.spanCount = 2;  // shut between lunch and dinner
+  p.spans[0] = {12 * 60, 15 * 60};
+  p.spans[1] = {17 * 60, 21 * 60};
+  CHECK(isOpen(p, 13 * 60) && !isOpen(p, 16 * 60) && isOpen(p, 18 * 60));
+  p.spanCount = 0;
+  CHECK(!isOpen(p, kNoon));
   p.hasHours = false;
   CHECK(isOpen(p, kNoon));
 
@@ -283,6 +308,8 @@ int main() {
   labels_stay_few_and_apart();
   adverts_never_outrank();
   looking_for_one_kind_quiets_the_rest();
+  looking_for_adverts();
+  a_busy_street_still_labels_what_you_face();
   opening_times();
   one_action_hides_everything();
   cards_fit_every_screen();

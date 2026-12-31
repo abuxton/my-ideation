@@ -17,6 +17,9 @@ canvas:focus-visible { outline-offset: -3px; }
 canvas:active { cursor: grabbing; }
 #hint { position: absolute; left: 20px; top: 16px; right: 110px; margin: 0; max-width: 46ch; pointer-events: none; text-shadow: 0 1px 4px #000c; }
 
+#source { position: absolute; right: 12px; bottom: 8px; margin: 0; font-size: 13px; text-shadow: 0 1px 4px #000c; }
+#source a { color: var(--ink); }
+
 /* The reach control is marked like the distance scale on a camera lens. */
 #lens { position: absolute; right: 0; top: 50%; translate: 0 -50%; width: 92px; height: min(340px, 78%); padding: 16px 0;
   background: #12182acc; border-radius: 14px 0 0 14px; }
@@ -50,6 +53,7 @@ output { color: var(--ink); min-width: 5ch; }
     <b>Reach</b>
     <div id="scale"><input id="reach" type="range" min="0" max="1" step="0.01" value="0" aria-label="Reach"></div>
   </div>
+  <p id="source"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
   <p id="spoken" class="sr" aria-live="polite"></p>
 </main>
 <form>
@@ -62,12 +66,15 @@ output { color: var(--ink); min-width: 5ch; }
     <button type="button" id="glasses" aria-pressed="true">Glasses</button>
     <button type="button" id="handheld" aria-pressed="false">Handheld</button>
   </div>
-  <label>Looking for <select id="kind"><option value="255">Everything</option></select></label>
-  <label>Time <input id="time" type="range" min="0" max="1439" step="5" value="1125"><output id="clock"></output></label>
+  <label>Looking for <select id="kind"><option value="255">Everything</option><option value="254">Adverts and offers</option></select></label>
+  <label>Day <select id="day"><option>Mon<option>Tue<option>Wed<option>Thu<option>Fri<option>Sat<option>Sun</select></label>
+  <label>Time <input id="time" type="range" min="0" max="1439" step="5" value="780"><output id="clock"></output></label>
   <label><input id="error" type="checkbox"> 5 m GPS error</label>
 </form>
 <script src="hud.wasm.js"></script>
-<script src="places.js"></script>
+<script src="kinds.js"></script>
+<script src="hours.js"></script>
+<script src="streets/east-grinstead.js"></script>
 <script src="street.js"></script>
 <script src="simulator.js"></script>
 </body>

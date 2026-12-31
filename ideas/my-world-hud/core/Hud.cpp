@@ -16,8 +16,13 @@ static bool overlaps(float a, float aw, float b, float bw) { return a < b + bw &
 
 bool isOpen(const Place& p, int minute) {
   if (!p.hasHours) return true;
-  if (p.closes < p.opens) return minute >= p.opens || minute < p.closes;
-  return minute >= p.opens && minute < p.closes;
+  for (int i = 0; i < p.spanCount; ++i) {
+    const Span& s = p.spans[i];
+    if (s.closes < s.opens ? minute >= s.opens || minute < s.closes
+                           : minute >= s.opens && minute < s.closes)
+      return true;
+  }
+  return false;
 }
 
 void Hud::clearPlaces() {
@@ -114,7 +119,7 @@ void Hud::project(const Pose& pose) {
       t.anchorY = screen_.height / 2 + focal * tanf(pitch);
       t.inView = t.anchorX >= 0 && t.anchorX <= screen_.width;
     }
-    t.reachable = t.distance >= passedLimit() && (wanted_ == AnyKind || wanted_ == p.kind);
+    t.reachable = t.distance >= passedLimit() && (wanted_ == AnyKind || wanted_ == p.kind || (wanted_ == Adverts && p.advert));
     t.detail = !t.reachable || t.distance >= middleLimit() ? Dot
                : t.distance >= nearLimit()                 ? Name
                                                            : Full;
@@ -134,9 +139,10 @@ void Hud::arrange(float seconds) {
     const bool wasPlaced = t.placed;
     t.placed = false;
     if (!t.inView || t.detail == Dot || i == focus_) continue;
-    // Nearest first, then nearest the centre. Staying put is worth a little,
-    // so labels don't flicker as you turn.
-    const float value = t.distance / nearLimit() + fabsf(t.angle) / screen_.fov -
+    // Near places first, and those you are facing. On a busy street, nearest
+    // alone would label the shops beside you and leave the centre empty.
+    // Staying put is worth a little, so labels don't flicker as you turn.
+    const float value = t.distance / nearLimit() + fabsf(t.angle) / 25.0f -
                         (wasPlaced ? 0.25f : 0.0f);
     int at = n++;
     for (; at > 0 && score[at - 1] > value; --at) {
@@ -223,7 +229,7 @@ void Hud::placeCard(int minute) {
   const Tracked& t = tracked_[focus_];
   const float line = screen_.line;
   card_.w = clamp(line * 17, 0, screen_.width - line);
-  card_.h = line * (page_ == Summary ? 5.5f : page_ == Menu ? 9.7f : page_ == Times ? 8.7f : 7.7f);
+  card_.h = line * (page_ == Summary ? (places_[focus_].advert ? 6.9f : 5.5f) : page_ == Menu ? 9.7f : page_ == Times ? 8.7f : 7.7f);
   const float half = line / 2;
   // An opened card may outlive its place being on screen, so keep it in view.
   const float anchor = t.inView ? t.anchorX : t.angle < 0 ? 0 : screen_.width;

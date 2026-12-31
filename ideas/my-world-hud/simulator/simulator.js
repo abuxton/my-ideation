@@ -7,8 +7,8 @@
   hud._initialize();
 
   const view = $("view"), c = view.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)");
-  const street = makeStreet(PLACES);
-  const me = { east: 0, north: 0, heading: -13, pitch: 0 };  // facing the Noodle Bar
+  const PLACES = STREET.places, street = makeStreet(STREET);
+  const me = { ...STREET.start, pitch: 0 };
   const keys = new Set();
   const PAGES = ["Summary", "Times", "Menu", "Route"];
   const font = (size, bold) => `${bold ? 700 : 400} ${size}px B612, Verdana, sans-serif`;
@@ -16,10 +16,13 @@
   const metres = (d) => (d < 1000 ? `${Math.round(d / 10) * 10 || 5} m` : `${(d / 1000).toFixed(1)} km`);
   const turn = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
+  // Real adverts end, so drop the ones that have.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
   for (const p of PLACES) {
-    const m = p.times && p.times.match(/\d+/g).map(Number);
-    if (m) [p.opens, p.closes] = [m[0] * 60 + m[1], m[2] * 60 + m[3]];
+    [p.east, p.north] = p.at;
+    p.ad = p.ads?.find((ad) => !ad.until || ad.until >= today)?.text;
   }
+  $("day").selectedIndex = (new Date(today + "T12:00Z").getUTCDay() + 6) % 7;
   KINDS.forEach((k, i) => $("kind").add(new Option(k.name, i)));
   for (const d of [100, 200, 500, 1000, 2000]) {
     const mark = document.createElement("i");
@@ -45,9 +48,12 @@
     hud.screen(screen.sw, screen.sh, 2 * Math.atan((screen.sw * screen.scale) / 2 / focal) * 57.29578, screen.line);
     c.font = font(screen.line * 0.95, true);
     hud.clear();
-    for (const p of PLACES)
-      hud.add(p.east, p.north, p.kind, p.opens || 0, p.closes || 0, !!p.times, !!p.menu, !!p.ad,
-              Math.max(c.measureText(p.name).width, screen.line * 4.6));
+    for (const p of PLACES) {
+      p.spans = hoursOn(p.hours, $("day").selectedIndex);
+      const [a = [0, 0], b = [0, 0]] = p.spans || [];
+      hud.add(p.east, p.north, p.kind, !!p.spans, !!p.menu, p.spans?.length || 0, ...a, ...b, !!p.ad,
+              Math.max(c.measureText(p.name).width, screen.line * 4.6) + (p.ad ? screen.line * 2 : 0));
+    }
   }
 
   // One simple shape per kind, so nothing depends on colour alone.
@@ -80,6 +86,16 @@
   function box(x, y, w, h, r) {
     c.beginPath();
     c.roundRect(x, y, w, h, r);
+  }
+
+  // Adverts are always marked, on the label and on the card.
+  function adChip(x, y, size, colour) {
+    c.fillStyle = colour;
+    box(x, y - size * 1.05, size * 2, size * 1.4, size * 0.3);
+    c.fill();
+    c.globalCompositeOperation = "source-over";
+    text("Ad", x + size * 0.4, y, size, { bold: true, colour: "#141a2c" });
+    c.globalCompositeOperation = handheld ? "source-over" : "lighter";
   }
 
   function drawLabel(l, line) {
@@ -115,17 +131,22 @@
       icon(p.kind, l.x + line * 1.05, l.y + l.h / 2, line * 0.6);
       text(p.name, l.x + line * 2, l.y + line * 1.2, line * 0.95, { bold: true });
       text(metres(l.distance) + (l.open ? "" : ", closed"), l.x + line * 2, l.y + line * 2.2, line * 0.78);
+      if (p.ad) adChip(l.x + l.w - line * 1.9, l.y + line * 1.15, line * 0.75, colour);
     } else {
       const y = l.y + l.h * 0.66;
       icon(p.kind, l.x + line * 0.7, l.y + l.h / 2, line * 0.5);
       text(p.name, l.x + line * 1.5, y, line * 0.95, { bold: true, colour });
-      text(metres(l.distance), l.x + l.w - line * 0.3, y, line * 0.78, { right: true });
+      text(metres(l.distance), l.x + l.w - line * (p.ad ? 2.2 : 0.3), y, line * 0.78, { right: true });
+      if (p.ad) adChip(l.x + l.w - line * 1.8, y, line * 0.75, colour);
     }
   }
 
   function status(p, open) {
-    if (!p.times) return "No opening times listed";
-    return open ? `Open until ${clock(p.closes)}` : `Closed, opens ${clock(p.opens)}`;
+    if (!p.spans) return "No opening times listed";
+    if (!p.spans.length) return "Closed all day";
+    if (open) return `Open until ${clock(p.spans.find(([a, b]) => (b < a ? minute >= a || minute < b : minute >= a && minute < b))[1])}`;
+    const next = p.spans.find(([a]) => a > minute);
+    return next ? `Closed, opens ${clock(next[0])}` : "Closed for the day";
   }
 
   function drawCard(k, p, page, line, now) {
@@ -158,16 +179,12 @@
     const y = k.y + line * 3.2;
 
     if (page === 0) {
-      text(`${p.what}, ${metres(k.distance)}`, left, y, line * 0.9);
+      text(`${p.what}, ${metres(k.distance)}`, left, y, line * 0.9, { width: wide });
+      text(status(p, k.open), left, y + line * 1.3, line * 0.9, { width: wide });
       if (p.ad) {
-        c.fillStyle = colour;
-        box(left, y + line * 0.45, line * 1.7, line * 1.15, line * 0.25);
-        c.fill();
-        c.globalCompositeOperation = "source-over";
-        text("Ad", left + line * 0.35, y + line * 1.32, line * 0.8, { bold: true, colour: "#141a2c" });
-        c.globalCompositeOperation = handheld ? "source-over" : "lighter";
-        text(p.ad, left + line * 2.1, y + line * 1.3, line * 0.8, { width: wide - line * 2.1 });
-      } else text(status(p, k.open), left, y + line * 1.3, line * 0.9, { width: wide });
+        adChip(left, y + line * 2.7, line * 0.8, colour);
+        text(p.ad, left + line * 2.1, y + line * 2.7, line * 0.85, { width: wide - line * 2.1 });
+      }
     } else if (page === 1) {
       text(status(p, k.open), left, y + line * 0.2, line * 0.95, { bold: true, colour });
       // The day from midnight to midnight, with the open hours lit.
@@ -176,12 +193,10 @@
       c.lineWidth = 1;
       c.strokeRect(left, bar, wide, line * 0.8);
       c.fillStyle = colour;
-      const spans = p.closes < p.opens ? [[0, p.closes], [p.opens, 1440]] : [[p.opens, p.closes]];
-      for (const [a, b] of spans) c.fillRect(x(a), bar, x(b) - x(a), line * 0.8);
+      for (const [a, b] of p.spans.flatMap(([a, b]) => (b < a ? [[0, b], [a, 1440]] : [[a, b]]))) c.fillRect(x(a), bar, x(b) - x(a), line * 0.8);
       c.fillStyle = "#fff";
       c.fillRect(x(minute) - 1.5, bar - line * 0.3, 3, line * 1.4);
-      text(clock(p.opens), left, bar + line * 1.9, line * 0.8);
-      text(clock(p.closes), right, bar + line * 1.9, line * 0.8, { right: true });
+      text(p.spans.map((s) => s.map(clock).join(" to ")).join(", "), left, bar + line * 1.9, line * 0.8, { width: wide });
     } else if (page === 2) {
       p.menu.forEach(([dish, price], i) => {
         text(dish, left, y + line * (0.2 + i * 1.25), line * 0.9, { width: wide - line * 3.6 });
@@ -204,7 +219,7 @@
     }
 
     if (page > 0) {
-      const pages = [p.times && 1, p.menu && 2, 3].filter(Boolean);
+      const pages = [p.spans && 1, p.menu && 2, 3].filter(Boolean);
       let at = left;
       for (const n of pages) {
         text(PAGES[n], at, k.y + k.h - line * 0.7, line * 0.8, { bold: n === page, colour: n === page ? "#fff" : colour });
@@ -223,7 +238,7 @@
     return all;
   }
 
-  let labels = [];
+  let labels = [], focusOpen = false;
   function drawLayer(now) {
     const { line, sw, sh } = screen, focus = hud.focus(), page = hud.page();
     labels = readLabels();
@@ -242,6 +257,7 @@
     if (focus >= 0) {
       hud.card();
       const [x, y, w, h, anchorX, anchorY, distance, open] = new Float32Array(hud.memory.buffer, hud.out(), 8);
+      focusOpen = open > 0;
       drawCard({ x, y, w, h, anchorX, anchorY, distance, open: open > 0 }, PLACES[focus], page, line, now);
     } else if (!hidden) {
       const waiting = hud.candidate();
@@ -294,10 +310,9 @@
     if ($("hint").textContent !== hint) $("hint").textContent = hint;
     $("out").disabled = focus < 0;
     $("in").disabled = focus < 0 && hud.candidate() < 0;
-    const words = focus < 0 ? "" : `${PLACES[focus].name}. ${page ? PAGES[page] : status(PLACES[focus], isOpen(PLACES[focus]))}`;
+    const words = focus < 0 ? "" : `${PLACES[focus].name}. ${page ? PAGES[page] : status(PLACES[focus], focusOpen)}`;
     if (words !== said) $("spoken").textContent = said = words;
   }
-  const isOpen = (p) => p.closes < p.opens ? minute >= p.opens || minute < p.closes : minute >= p.opens && minute < p.closes;
 
   let last = 0;
   function frame(now) {
@@ -312,7 +327,7 @@
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
-    street.draw(c, w, h, focal, me, minute);
+    street.draw(c, w, h, focal, me, minute, ratio);
     if (handheld) {
       const s = screen, pw = s.sw * s.scale, ph = s.sh * s.scale;
       c.fillStyle = "#1a2032";
@@ -377,6 +392,7 @@
   $("handheld").addEventListener("click", () => setHandheld(true));
   $("kind").addEventListener("change", (e) => hud.lookFor(+e.target.value));
   const setTime = () => { minute = +$("time").value; $("clock").textContent = clock(minute); };
+  $("day").addEventListener("change", resize);  // new day, new opening times
   $("time").addEventListener("input", setTime);
 
   addEventListener("keydown", (e) => {

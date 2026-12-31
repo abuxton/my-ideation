@@ -12,12 +12,16 @@ software onto open source glasses.
 The focus and zoom work in a [simulator](#try-it) you can run on a laptop.
 Nothing runs on hardware yet.
 
-![The simulator: a street at dusk with the Noodle Bar in focus and its menu open](docs/simulator.png)
+![The simulator: East Grinstead High Street looking west, with a shop in focus](docs/simulator.png)
 
 ## Try it
 
 Open [simulator/index.html](simulator/index.html) in a browser. There is nothing
-to install. The street and every place in it are made up.
+to install.
+
+You stand at the east end of the High Street in East Grinstead, West Sussex,
+looking west. The buildings, shops and opening times are real, from
+OpenStreetMap. [Where each part comes from](docs/data-sources.md#the-real-street)
 
 | To | Mouse or touch | Keyboard |
 |---|---|---|
@@ -41,9 +45,14 @@ and needs [Zig](https://ziglang.org/download/).
 
 ### What it showed
 
-- **A straight street bunches up.** Places 140 m, 215 m and 290 m away sit
-  within a few degrees of each other. Turning your head can't separate them, so
-  looking up and down picks between stacked labels, and reach skips past near ones.
+- **A real street is crowded.** About 50 places fall in view from one spot and
+  only seven get a label. Ranking by distance alone labelled the shops at your
+  elbow and nothing in the middle, so where you face now counts too.
+- **The adverts Google sells aren't about what you can see.** A search for
+  restaurants from this spot returned one advert, for a hotel 5 km away. The
+  offers worth showing were on the shops' own websites.
+- **Labels show through walls.** The map has no idea what is hidden behind a
+  building, so places round the corner look as if they are in front of you.
 - **Midday is the hard case.** Added light washes out against a bright sky, even
   with slightly tinted lenses. Compare 13:00 with 21:00.
 - **An opened card has to hold still.** Once you zoom in, it stays until you look
@@ -100,14 +109,18 @@ to test the idea, and the code can carry over.
 
 ## Next
 
-- [x] Run the scan, focus and zoom logic on a laptop with made-up places
+- [x] Run the scan, focus and zoom logic on a laptop
 - [ ] Try the simulator and tune the timings and distances in `core/Hud.h`
 - [ ] Buy the stage 1 parts, after checking the board has pins free for GPS and a compass
 - [ ] Show the camera on the screen with one label fixed to a compass bearing
-- [ ] Load real places from OpenStreetMap for one street and walk it
+- [x] Load real places from OpenStreetMap for one street
+- [ ] Walk that street with the stage 1 hardware
 
 ## Notes
 
+- `simulator/streets/east-grinstead.js` is OpenStreetMap data under the
+  [Open Database Licence](https://www.openstreetmap.org/copyright), not the
+  Unlicense. Keep the credit if you reuse it.
 - Google Maps already does part of this on a phone. [Lens in Maps](https://9to5google.com/2024/01/19/google-maps-lens/)
   overlays nearby places on the camera view. The difference here is glasses,
   open hardware, and the zoom from street to horizon.

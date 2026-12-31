@@ -7,10 +7,11 @@ static hud::Hud h;
 static float out[hud::Hud::kMaxPlaces * 12];
 
 EXPORT(clear) void clear() { h.clearPlaces(); }
-EXPORT(add) int add(float east, float north, int kind, int opens, int closes, int hasHours,
-                    int hasMenu, int advert, float nameWidth) {
-  return h.addPlace({east, north, (hud::Kind)kind, (int16_t)opens, (int16_t)closes, hasHours != 0,
-                     hasMenu != 0, advert != 0, nameWidth});
+EXPORT(add) int add(float east, float north, int kind, int hasHours, int hasMenu, int spans,
+                    int opens1, int closes1, int opens2, int closes2, int advert, float nameWidth) {
+  return h.addPlace({east, north, (hud::Kind)kind, hasHours != 0, hasMenu != 0, (uint8_t)spans,
+                     {{(int16_t)opens1, (int16_t)closes1}, {(int16_t)opens2, (int16_t)closes2}},
+                     advert != 0, nameWidth});
 }
 EXPORT(screen) void screen(float w, float hgt, float fov, float line) { h.setScreen({w, hgt, fov, line}); }
 EXPORT(reach) void reach(float r) { h.setReach(r); }
