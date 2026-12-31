@@ -35,6 +35,36 @@ but I found no public way for another app to read them. Options:
 
 Use option 3 for the prototype and option 1 if it becomes real.
 
+## The real street
+
+What the simulator uses for East Grinstead High Street, gathered on 31 December
+2026:
+
+| Part | Source |
+|---|---|
+| Building outlines, roads, shops and most opening times | OpenStreetMap |
+| Nearby stations, parks and hotels | OpenStreetMap |
+| Walls: timber, brick, stone or painted | Judged by eye from Google Street View, dated March 2024. No images are copied |
+| Newer opening times, menus and offers | Each business's own website, CAMRA, Just Eat or find-open.co.uk. The `checked` field in the data says which |
+| Heights | OpenStreetMap where it lists storeys, otherwise a guess |
+
+Things to know:
+
+- **Source icons** are worked out from the `checked` and `ads` fields. Opening
+  times stay with the place whichever source is on, because the data doesn't
+  record which one gave them.
+- **What is hidden** is worked out from the outlines and heights above, so a
+  wrong height can put a place on the wrong side of the horizon.
+- **Adverts.** Google Maps showed one for "restaurants" (Gravetye Manor, 5 km
+  away) and two for "hotels" (Premier Inn and Travelodge). None was for a
+  business on the High Street. They depend on the search, so another person or
+  day may see others.
+- **Offers** came from four businesses' own websites: Monsoon Dining Rooms, Tree
+  Frog, Nest and The Dorset Arms. Those with an end date stop showing after it.
+- **Menus** with prices were readable for only two places, The Crown and Surma.
+- **The map can be wrong.** OpenStreetMap has The Dorset Arms closing at 13:00 on
+  weekdays, where CAMRA has 23:00.
+
 ## Putting labels in the right place
 
 Phones are typically accurate to

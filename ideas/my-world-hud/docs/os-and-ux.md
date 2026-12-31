@@ -1,6 +1,7 @@
 # The OS and the UI/UX
 
-This is a proposed design. None of it is built.
+This is a proposed design. The ranking, focus and layout parts are built in
+[core/](../core/) and run in the [simulator](../README.md#try-it). The rest is not built.
 
 ## The OS: build a layer, not a kernel
 
@@ -12,7 +13,7 @@ the layer that turns "where am I looking?" into "what should I see?".
      |
   Ranking     which few places matter right now
      |
-  Focus       scan, focus, zoom, reach
+  Focus       scan, focus, zoom, range
      |
   Layout      position + heading -> where each label goes
      |
@@ -38,14 +39,51 @@ results. The device tracks your head and draws.
 
 ### Distance decides detail
 
-| Band | Distance | What you see |
-|---|---|---|
-| Near | Under 100 m | Colour, name and open or closed |
-| Middle | 100 m to 500 m | Name and distance |
-| Far | Over 500 m | A dot on the horizon line |
+The range control sets the nearest and furthest place shown, from right beside
+you to 6 km. Within it:
 
-Pushing the focus outwards moves these bands with it. Far places grow into names
-and near ones fade, so the horizon becomes something you can browse.
+- Size falls with distance, by ratio: 20 m to 40 m counts as much as 1 km to 2 km.
+- The nearer half gets a name, distance and open or closed. The rest gets a name
+  and distance.
+- Every place keeps a dot at its anchor point, even with no room for a label. A
+  skyline shows as many dots, smaller the further away they are.
+
+Raising the near end clears the street away, so the horizon can be browsed.
+
+### In sight or hidden
+
+| | In sight | Hidden |
+|---|---|---|
+| Where | Below the horizon line | Above it |
+| Colour | Green | Yellow |
+| Shape | Solid | Hollow dots, dashed lines |
+
+A place is in sight when no building outline crosses the line from your eyes to
+its front wall. Position and shape repeat what the colour says, for anyone who
+can't tell green from yellow.
+
+### Zooming out
+
+Three views: from your eyes, raised behind you, and straight above. Each place
+keeps its anchor point, colour and size through the zoom, and the colour always
+means in sight *from the street*. A place picked from above stays picked on the
+way down, and you turn to face it. A longer range lifts the top view higher.
+
+### Sources
+
+Each label has an icon for where its details came from, and each source can be
+switched off. A place goes when all its sources are off. Its menu and offers go
+with the source they came from.
+
+| Icon | Source |
+|---|---|
+| Map | OpenStreetMap, which places everything. Only shown when it is the only source |
+| Company | The business's own website |
+| Listings | Other search sites |
+| Google | Seen in Google Maps |
+| Sponsors | Paid to be shown |
+
+The Google icon is a plain G, not the logo.
 
 ### Focus and zoom
 
@@ -54,15 +92,15 @@ and near ones fade, so the horizon becomes something you can browse.
 | Focus | Hold the place in the centre for about half a second | The same, by turning your head |
 | Zoom in | Tap | Tap the frame |
 | Go back | Swipe down | Double tap |
-| Reach further | Slide up | Press the button |
+| Change the range | Slide up or down | Press the button |
 
 Neither device tracks your eyes, so "looking at" something means pointing your
 head or the device at it.
 
 ### Colour
 
-- One bright colour for each kind of place, always with an icon or a word, so it
-  doesn't rely on colour vision.
+- Green and yellow are kept for in sight and hidden. The kind of place is an icon
+  on its card.
 - See-through displays add light and can't show black. Use bright shapes and
   thin outlines, not dark panels.
 - Closed places are dimmed, not hidden.
