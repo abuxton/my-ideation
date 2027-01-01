@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social meter screen mock-up</title>
+<meta name="claude:search" content="A mock-up of a wearable social battery badge with a small screen, shown pinned to denim. A cartoon face gets more tired as the coloured charge drains. Move the slider to change the charge, switch between a rectangular and a round badge, and tap the badge to light it for five seconds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#fff;background:#2c4a73 repeating-linear-gradient(118deg,#ffffff12 0 1px,#0000 1px 4px);font:400 17px/1.5 Fredoka,ui-rounded,system-ui,sans-serif}
+main,section{max-width:1120px;margin:auto;padding:36px 20px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;font-weight:600;margin:0 0 6px}
+p{margin:0 0 18px;max-width:34em}
+svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 6px #0006)}
+#badge{font:inherit;justify-self:center;width:min(100%,400px);padding:0;border:0;background:none;cursor:pointer;border-radius:60px}
+label{display:flex;justify-content:space-between;font-weight:500}
+input[type=range]{width:100%;height:44px;margin:0 0 14px;accent-color:#f0a04b}
+fieldset{border:0;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+fieldset label{align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid #ffffff59;border-radius:22px;cursor:pointer}
+fieldset label:has(:checked){border-color:#f0a04b;background:#1c3354}
+fieldset input{accent-color:#f0a04b}
+:focus-visible{outline:3px solid #f0a04b;outline-offset:4px}
+section{position:relative}
+section::before{content:"";position:absolute;inset:0 20px auto;border-top:3px dashed #f0a04b}
+ul{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 18px}
+li{display:grid;grid-template-rows:1fr auto auto;gap:14px;text-align:center;justify-items:center}
+li div:first-child svg{width:74.7%}li div{width:100%;display:grid;align-items:center;justify-items:center}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#badge{width:min(74vw,300px)}ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<button id="badge" aria-label="Tap the badge"></button>
+<div>
+<h1>Your face falls as your social battery drains</h1>
+<p>The colour level is the charge. The screen stays dark until you tap it or it has been loud for 10 seconds, then lights for 5 seconds.</p>
+<label for="charge">Charge <output id="num" for="charge"></output></label>
+<input id="charge" type="range" min="0" max="100" value="58">
+<fieldset aria-label="Badge shape">
+<label><input type="radio" name="shape" value="rect" checked>1.8" rectangle</label>
+<label><input type="radio" name="shape" value="round">1.75" round</label>
+</fieldset>
+<p id="state" role="status"></p>
+</div>
+</main>
+<section id="states">
+<h2>Every state, on both badges</h2>
+<p>Cases are drawn to the same scale. The last state blinks when it is lit.</p>
+<ul></ul>
+</section>
+<script>
+{
+// Level cut-offs match levelThresholds and criticalCharge in firmware/social_meter/config.h.
+const levels=[
+  {min:80,show:100,range:'81-100',col:'#3ddc84',say:"Let's mingle",face:'grin'},
+  {min:60,show:70,range:'61-80',col:'#b4e33d',say:'Going strong',face:'smile'},
+  {min:40,show:50,range:'41-60',col:'#ffd23f',say:'Bit peopled out',face:'flat'},
+  {min:20,show:30,range:'21-40',col:'#ff9a3d',say:'Need a sit down',face:'frown'},
+  {min:5,show:14,range:'6-20',col:'#ff5a4a',say:'Nearly done',face:'asleep'},
+  {min:-1,show:4,range:'0-5',col:'#ff5a4a',say:'Go home',face:'gone'}];
+const levelFor=c=>levels.find(l=>c>l.min);
+
+// Faces sit on a grid centred on 0,0, in millimetres. c is ink, b is what's behind it.
+const line=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const eye=(x,lid,c,b)=>`<circle cx="${x}" cy="-4" r="3.1" fill="${c}"/>`
+  +(lid?`<rect x="${x-3.6}" y="-7.6" width="7.2" height="${lid}" fill="${b}"/>${line(`M${x-3.3} ${lid-7.6}h6.6`,c,1.2)}`:'');
+const faces={
+  grin:(c,b)=>eye(-6,0,c,b)+eye(6,0,c,b)+`<circle cx="-5.1" cy="-4.9" r=".9" fill="${b}"/><circle cx="6.9" cy="-4.9" r=".9" fill="${b}"/><path d="M-7 2.2H7A7 6.6 0 0 1-7 2.2Z" fill="${c}"/>`,
+  smile:(c,b)=>eye(-6,0,c,b)+eye(6,0,c,b)+line('M-5.5 3.4Q0 8.4 5.5 3.4',c),
+  flat:(c,b)=>eye(-6,2.9,c,b)+eye(6,2.9,c,b)+line('M-4.5 5H4.5',c),
+  frown:(c,b)=>eye(-6,4.1,c,b)+eye(6,4.1,c,b)+line('M-4.8 6.4Q0 2.8 4.8 6.4',c),
+  asleep:c=>line('M-9-4Q-6-1.2-3-4M3-4Q6-1.2 9-4',c)+`<ellipse cy="5" rx="1.9" ry="2.3" fill="${c}"/>`+line('M7-11.5h3l-3 3.4h3',c,.9),
+  gone:c=>line('M-8.4-6.4l4.8 4.8m0-4.8l-4.8 4.8M3.6-6.4l4.8 4.8m0-4.8l-4.8 4.8M-5 5q1.7-2 3.3 0t3.4 0t3.3 0',c)};
+
+// Case and screen sizes come from Waveshare's outline drawings.
+const shapes={
+  rect:{w:37.6,h:45.2,sw:28.7,sh:34.94,body:'<rect x="-18.8" y="-22.6" width="37.6" height="45.2" rx="9.5" fill="#17181a" stroke="#3b3e42" stroke-width=".5"/>',
+    glass:'<rect x="-14.35" y="-17.47" width="28.7" height="34.94" rx="5"/>',text:11.6},
+  round:{w:51,h:51,sw:43.76,sh:43.76,body:'<circle r="25.25" fill="#17181a" stroke="#3b3e42" stroke-width=".5"/>',
+    glass:'<circle r="21.88"/>',text:12.6}};
+
+let ids=0;
+function draw(shape,charge,lit=true){
+  const s=shapes[shape],l=levelFor(charge),id='c'+ids++,x=-s.sw/2,top=s.sh/2-s.sh*charge/100,q=s.sw/4;
+  const wave=charge>=100?`M${x} ${-s.sh/2}h${s.sw}V30H${x}Z`:`M${x} ${top}q${q/2}-1.6 ${q} 0t${q} 0t${q} 0t${q} 0V30H${x}Z`;
+  const k=shape==='round'?1.25:1;
+  const art=(c,b)=>`<g transform="translate(0-2.5)scale(${k})">${faces[l.face](c,b)}</g><text y="${s.text}" text-anchor="middle" font-size="${3.6*k}" font-weight="600" fill="${c}">${l.say}</text>`;
+  return `<svg viewBox="${-s.w/2-1} ${-s.h/2-1} ${s.w+2} ${s.h+2}" role="img" aria-label="${lit?l.say+', charge '+charge:'Screen dark'}">
+  <clipPath id="${id}g">${s.glass}</clipPath><clipPath id="${id}w"><path d="${wave}"/></clipPath>
+  ${s.body}<g fill="#000">${s.glass}</g>${lit?`<g clip-path="url(#${id}g)">${art(l.col,'#000')}<g clip-path="url(#${id}w)"><rect x="-30" y="-30" width="60" height="60" fill="${l.col}"/>${art('#000',l.col)}</g></g>`:''}</svg>`;
+}
+
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)');
+let lit=true,offAt=0,blink=true;
+function show(){
+  const c=+$('charge').value,shape=document.querySelector('[name=shape]:checked').value;
+  $('badge').innerHTML=draw(shape,c,lit&&(blink||c>5));
+  $('num').textContent=c+'%';
+  const t=lit?'Tap the badge to see it time out.':'Dark again. Tap the badge to wake it.';
+  if($('state').textContent!==t)$('state').textContent=t;
+}
+$('badge').onclick=()=>{lit=true;offAt=Date.now()+5000;show()};
+$('charge').oninput=()=>{lit=true;offAt=0;show()};
+document.querySelectorAll('[name=shape]').forEach(r=>r.onchange=show);
+setInterval(()=>{
+  const low=+$('charge').value<=5;
+  if(offAt&&Date.now()>offAt){lit=false;offAt=0;show()}
+  if(lit&&low&&!calm.matches){blink=!blink;show()}else if(!blink){blink=true;show()}
+},250);
+document.querySelector('ul').innerHTML=levels.map(l=>`<li><div>${draw('rect',l.show)}</div><div>${draw('round',l.show)}</div><span>${l.range}%</span></li>`).join('');
+show();
+}
+</script>
+</body>
+</html>
