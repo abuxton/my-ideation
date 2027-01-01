@@ -50,6 +50,14 @@ when you tap it. Full parts list and reasoning:
 The parts choice is still a proposal; the fallback is a XIAO ESP32-C3 with separate IMU
 and mic breakouts.
 
+### Or with a screen
+
+A second option swaps the LEDs for a small screen with a face that gets more tired as you
+drain. It needs little or no soldering, but probably lasts one evening per charge instead of
+days. Parts list, mock-up and trade-offs: [docs/screen-version.md](docs/screen-version.md).
+
+![The six screen faces, from cheerful to worn out](docs/screen-states.png)
+
 ## Roadmap
 
 1. [x] **Parts list:** pick the board, battery, LEDs and switch.
